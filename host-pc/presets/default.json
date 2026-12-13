@@ -1,0 +1,10 @@
+{
+  "format_version": 1,
+  "name": "default",
+  "rpm_limit": 6300,
+  "engine_gain": 1.0,
+  "tire_gain": 1.0,
+  "skid_threshold": 0.4,
+  "skid_pitch_mode": 0,
+  "surface_gain": [1.0, 1.67, 1.67, 1.67, 2.0, 1.6, 1.6]
+}
