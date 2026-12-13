@@ -1,7 +1,7 @@
 ---
 title: 车辆声音模拟（引擎声浪与轮胎声）开发
 summary: 可移植 C 合成核心 + PC 主机先行调试，引擎声浪基于公有领域 gj26-cs，轮胎声用采样加滑移调制，为 ESP32 播放做好移植约束
-status: Draft          # Idea / Draft / Locked / Done
+status: Locked         # Idea / Draft / Locked / Done
 class: L               # S / M / L
 type:                  # research（研究类，走 gsw-research）或留空（实现类）
 language: zh
