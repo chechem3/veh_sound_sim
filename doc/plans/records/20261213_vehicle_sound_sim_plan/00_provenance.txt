@@ -1,0 +1,11 @@
+# 计划附件来源说明
+
+## Open-Car-Dynamics_README_snapshot.md / Open-Car-Dynamics_LICENSE_Apache2.txt
+- 来源: https://github.com/TUMFTM/Open-Car-Dynamics（raw.githubusercontent.com，main 分支）
+- 抓取时间: 2026-12-13 20:48:08 +0800，HTTP 200
+- 核实到的关键事实: 现代 C++20、CMake≥3.18、Apache-2.0（LICENSE 原文）；状态空间 ODE、Dormand-Prince 定步长实时求解；三个有状态子模型（Vehicle Dynamics / Drivetrain / Steering Actuator）+ 无状态的气动与轮胎子模型，编译期模板组合；官方支持 Ubuntu 22.04/24.04（macOS 社区测试；Windows 未列出）；Python 3.10/3.12 绑定、ROS 2 Humble/Jazzy、实验性 MATLAB 绑定；用 Indy Autonomous Challenge 的 AV21 赛车数据验证；基准机最复杂模型单步 <10 µs。
+
+## gj26_car_synth.h.snapshot
+- 来源: https://github.com/lassedtu/gj26-cs（raw.githubusercontent.com，main 分支）
+- 抓取时间: 2026-12-13 20:48:08 +0800
+- 核实到的关键事实: 公有领域；API 为 CarSynthInit/SetScreech/SetGear/Clunk/Render 五函数；气缸数固定四缸不可配（仅 CAR_SYNTH_SAMPLE_RATE 与 CAR_SYNTH_RPM_LIMIT 可宏改）；内部状态字段不可改。
