@@ -1,0 +1,6 @@
+# 生成物与环境（计划：目录结构节）
+build/
+.venv/
+__pycache__/
+*.pyc
+_build.bat
