@@ -1,0 +1,47 @@
+证据文件 01 — Acta Acustica 2023：引擎声音的分析-合成（基于阶次/谐波的加法合成 + formants）
+====================================================================
+URL: https://acta-acustica.edpsciences.org/articles/aacus/full_html/2023/01/aacus220112/aacus220112.html
+最终 URL: 同上（无跳转）
+HTTP 状态: 200（经 mcp web_reader 抓取全文，curl 直连该站失败 000，改由 reader 工具取得全文）
+抓取时间: 2026-12-13（北京时间晚间）
+页面标题: Analysis by synthesis of engine sounds for the design of dynamic auditory feedback of electric vehicles
+作者: Théophile Dupré, Sébastien Denjean, Mitsuko Aramaki, Richard Kronland-Martinet（Aix-Marseille Univ, CNRS, PRISM；第二作者单位 Stellantis）
+发表: Acta Acustica, vol. 7, article 36, 2023. DOI: 10.1051/aacus/2023031. Open Access (CC BY 4.0).
+注意：搜索结果曾暗示此文与 RWTH Aachen 相关，原文显示实际单位为 Aix-Marseille/CNRS PRISM 与 Stellantis，与 RWTH Pischinger 团队无关。
+
+以下为原文片段（英文原样，标注小节）：
+
+[Abstract]
+"In traditional combustion engine vehicles, the sound of the engine plays an important role in enhancing the driver's experience of the vehicle's dynamics, and contributes to both comfort and safety. ... This study focuses on identifying the key acoustic parameters that create a sense of cohesion between the synthetic sounds and the vehicle's natural soundscape, based on the characteristics of traditional combustion engine vehicles. Through analyzing the time and frequency of the noises produced by combustion engine vehicles, the presence of micro-modulations in both frequency and amplitude was identified, as well as resonances caused by the transfer of sound between the engine and the cabin. These parameters were incorporated into a synthesis model for the sonification of electric vehicle dynamics, based on the Shepard-Risset illusion. A perceptual test was conducted, and the results showed that the inclusion of resonances in the synthesized sounds significantly enhanced their naturalness, while micro-modulations had no significant impact."
+
+[Sec 2.1 In-situ recordings]（引擎噪声主要组成，B4 线索）
+"Traditional ICEV acoustic environment is composed of three main acoustic sources. At low and medium speeds, engine sound and low frequency tire-road contacts noise are predominant. At higher speed, wide-band aerodynamic noise tends to mask engine sound [21]. This paper will mainly focus on the analysis of the engine sound."
+
+[Sec 2.2 Harmonic analysis]（四冲程点火频率与阶次的权威表述，B4）
+"Engine sound is a harmonic sound that results from the periodic combustion process that takes place inside the engine cylinders. The frequency of these harmonics called partials is determined by the engine speed ω and the number of cylinders. In a four-cylinder engine, for example, each cylinder undergoes combustion every two rotations, resulting in the slowest periodic process that gives rise to the fundamental partial of the sound. By convention, the harmonic corresponding to one engine rotation is denoted as H1, hence, the fundamental partial is denoted as H0.5 because it has a frequency twice lower. f0.5 is the frequency of H0.5 and the fundamental frequency. It is related to the engine speed ω as follows: f0.5(ω)=0.5·ω/60.   (1)"
+"The first visible partial is H2, the fourth harmonic of H0.5, but also the fundamental partial of a second periodic process: the repetition of combustions from one cylinder to the next. Partials at multiple frequencies of H2 are called principal harmonics noted Hp because they are more present at low engine speed. Partials at multiple frequencies of H0.5 apart from Hp are called secondary harmonics noted Hs. The magnitude of each partial Hn depends on the engine speed ω."
+
+[Sec 2.2 Sciabica 经验参数模型]
+"Sciabica proposed an empirical model of partial magnitude variations in acceleration [20] ... The model is composed of three parameters: LH2 expressed in dB/oct represents the magnitude variation of H2 with respect to ω ... ΔLHp/Hs expressed in dB/oct corresponds to the attenuation of Hs relative to Hp with respect to ω ... ΔLHp/Hs has an impact on engine roughness; ΔLHp expressed in dB/oct is the attenuation of Hp regardless of ω. ... ΔLHp has an influence on engine brightness."
+
+[Sec 2.4 Formants]（源-滤波模型：动力总成→车内传递函数）
+"The spectrogram on Figure 2 exhibits static resonances at 40 Hz, around 200 Hz and 400 Hz, at 550 Hz and 750 Hz. The previous empirical engine model does not account for these resonances that are characteristics of the car structure. From a signal point of view, the vibroacoustic transfer from the powertrain to the cabin and the diffusion inside the cabin filters the engine sound (i.e. the source) as in a source/filter model. Sciabica proposed to assimilate these resonances to speech formants and to identify them by vocal imitation [20]."
+
+[Sec 3 / 3.1 Engine sound synthesis]（加法合成模型，仅以转速为输入）
+"To synthesize engine sound in ICEV and dynamic feedback in BEV, an additive signal model is used. The sound s(t) is composed of a sum of M sinusoidal components (i.e. partials) at varying frequencies fm(t) and amplitudes am(t): s(t)=Σm=1..M am(t)cosΦm(t)  (4)"
+"To synthesize the measures, or synthesize new engine sounds, only the engine speed ω(t) is required as input. From equation (1), the frequency fn(t) of each partial n ∈ [0.5, 1, 1.5, 2, …, N] is deduced: fn(t)=n/60·ω(t).  (6)"
+
+[Sec 4.2 Stimuli]
+"The engine sounds of four seconds were synthesized with the model described in Section 3.1 with parameters estimated manually to perceptually match the measurements gathered in Table 1 and N = 25 (i.e. 50 partials)."
+
+[Sec 5 Discussion / Conclusion（节选）]
+"The low anchor c0 was rated as less realistic than the reference sound C0. This suggests that a dense harmonic comb is important for characterizing a realistic engine sound."
+"for ICEV sounds, it was found that refining the engine sound model with micro-modulations did not contribute to improving the perceived realism."
+"the presence of formants (conditions C2 and C1 + C2) improved the naturalness of the sounds in group 2."
+
+[关键参考文献（原文列出的相关工作，说明方法谱系）]
+- [8] R. Schirmacher, "Active design of automotive engine sound", Audio Engineering Society Convention 112, 2002.
+- [11] Y. Cao et al., "Engine order sound simulation by active sound generation for electric vehicles", SAE International Journal of Vehicle Dynamics, Stability, and NVH 4 (2020) 151–164.
+- [20] J.-F. Sciabica, "Caractérisation acoustique et perceptive du bruit moteur dans un habitacle automobile", PhD thesis, Aix-Marseille 1, 2011.
+- [22] R. McAulay, T. Quatieri: "Speech analysis/synthesis based on a sinusoidal representation", IEEE Trans. ASSP 34(4), 1986.
+- [26] X. Serra, J. Smith: "Spectral modeling synthesis...", Computer Music Journal 14(4), 1990.

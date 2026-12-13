@@ -1,0 +1,8 @@
+# git ls-remote --heads（2026-12-13 18:59:10 +0800）
+仓库: https://github.com/ange-yaghi/engine-sim
+2801535c760affda93761b4d912ecdf2a6f0cb22	refs/heads/change-default-engine
+85f7c3b959a908ed5232ede4f1a4ac7eafe6b630	refs/heads/master
+c9ed0ee2ffb24a6b3b52dd40c383854eac589187	refs/heads/ram_effect_experiment
+d079670f159c88208963070d08564f827773f584	refs/heads/temp/debugging_high_veff
+f41280c6954199587b79cf8123d3cc5b14c9d1fa	refs/heads/test/combustion_chamber_momentum
+6b19d9a074ae22aff6ba30034f8d395be000e7eb	refs/heads/test/dynamic_pressure

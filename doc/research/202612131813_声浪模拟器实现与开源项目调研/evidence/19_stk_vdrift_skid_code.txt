@@ -1,0 +1,180 @@
+# 滑胎声的代码证据（原文摘录，行号取自各仓库 master 分支在抓取时刻的文件）
+# SuperTuxKart (GPL-3)：https://github.com/supertuxkart/stk-code master HEAD d9801c670f13b46e3d522c476ba5550123b03eff
+# VDrift (GPL-3)：https://github.com/VDrift/vdrift master HEAD b4338c00ae8449385709e928deb873384cfef75f
+# 抓取方式: raw.githubusercontent.com，master 分支 HEAD 经 git ls-remote 记录
+
+=== skidding.cpp —— m_skid_factor 的增减与钳位 | stk_skidding.cpp:385-406 ===
+   385	        if ((fabs(steering) > 0.001f) &&
+   386	            m_kart->getSpeed() > kp->getSkidMinSpeed() &&
+   387	            (skidding == KartControl::SC_LEFT || skidding == KartControl::SC_RIGHT))
+   388	        {
+   389	            m_skid_factor += kp->getSkidIncrease()
+   390	                           * dt / kp->getSkidTimeTillMax();
+   391	        }
+   392	        else if (m_skid_factor > 1.0f)
+   393	        {
+   394	            m_skid_factor *= kp->getSkidDecrease();
+   395	        }
+   396	    }
+   397	    else
+   398	    {
+   399	        m_skid_factor = 1.0f; // Lose any skid factor as soon as we fly
+   400	    }
+   401	
+   402	    if (m_skid_factor > kp->getSkidMax())
+   403	        m_skid_factor = kp->getSkidMax();
+   404	    else
+   405	        if (m_skid_factor < 1.0f) m_skid_factor = 1.0f;
+   406	
+
+=== kart.cpp —— 播放条件（漂移累积状态且未跳跃） | stk_kart.cpp:2664-2680 ===
+  2664	        updateFlying();
+  2665	
+  2666	    m_skidding->update(ticks, isOnGround(), m_controls.getSteer(),
+  2667	                       m_controls.getSkidControl());
+  2668	    if( ( m_skidding->getSkidState() == Skidding::SKID_ACCUMULATE_LEFT ||
+  2669	          m_skidding->getSkidState() == Skidding::SKID_ACCUMULATE_RIGHT  ) &&
+  2670	       !m_skidding->isJumping()                                              )
+  2671	    {
+  2672	        if(m_skid_sound && m_skid_sound->getStatus()!=SFXBase::SFX_PLAYING)
+  2673	            m_skid_sound->play(getSmoothedXYZ());
+  2674	    }
+  2675	    else if(m_skid_sound && m_skid_sound->getStatus()==SFXBase::SFX_PLAYING)
+  2676	    {
+  2677	        m_skid_sound->stop();
+  2678	    }
+  2679	
+  2680	    float steering = getMaxSteerAngle() * m_skidding->getSteeringFraction();
+
+=== kart.cpp —— 每帧更新声源位置 | stk_kart.cpp:2714-2724 ===
+  2714	{
+  2715	    // Only update SFX during the last substep (otherwise too many SFX commands
+  2716	    // in one frame), and if sfx are enabled
+  2717	    if(!SFXManager::get()->sfxAllowed())
+  2718	        return;
+  2719	    
+  2720	    if (m_skid_sound)
+  2721	        m_skid_sound->setPosition(getSmoothedXYZ());
+  2722	    if (m_nitro_sound)
+  2723	        m_nitro_sound->setPosition(getSmoothedXYZ());
+  2724	
+
+=== kart.cpp —— 声源来自车辆属性 getSkidSound()（可配置的采样文件） | stk_kart.cpp:3094-3106 ===
+  3094	    if (m_skid_sound)
+  3095	    {
+  3096	        m_skid_sound->deleteSFX();
+  3097	        m_skid_sound = NULL;
+  3098	    }
+  3099	    if (!m_kart_properties->getSkidSound().empty())
+  3100	    {
+  3101	        m_skid_sound = SFXManager::get()->createSoundSource(
+  3102	            m_kart_properties->getSkidSound());
+  3103	    }
+  3104	}   // loadData
+  3105	
+  3106	// ----------------------------------------------------------------------------
+
+=== kart.cpp —— 多本地玩家时的整体音量因子 | stk_kart.cpp:212-224 ===
+   212	    if (RaceManager::get()->getNumLocalPlayers() > 1)
+   213	    {
+   214	        float factor = 1.0f / RaceManager::get()->getNumberOfKarts();
+   215	        // players have louder sounds than AIs
+   216	        if (m_type == RaceManager::KT_PLAYER)
+   217	            factor = std::min(1.0f, RaceManager::get()->getNumLocalPlayers()/2.0f);
+   218	
+   219	        for (int i = 0; i < EMITTER_COUNT; i++)
+   220	            m_emitters[i]->setVolume(factor);
+   221	        if (m_skid_sound)
+   222	            m_skid_sound->setVolume(factor);
+   223	        m_nitro_sound->setVolume(factor);
+   224	    }   // if getNumLocalPlayers > 1
+
+=== cardynamics.cpp —— GetTireSqueal 的定义（滑移率/侧偏角相对理想值之比 + 轮速差项） | vd_cardynamics.cpp:974-991 ===
+   974	{
+   975		return feedback;
+   976	}
+   977	
+   978	btScalar CarDynamics::GetTireSqueal(WheelPosition i) const
+   979	{
+   980		btScalar v0 = wheel_velocity[i][0] - wheel_velocity[i][2];
+   981		btScalar v1 = wheel_velocity[i][1];
+   982		btScalar vq = Min(v0 * v0 + v1 * v1, btScalar(1));
+   983	
+   984		auto & t = tire_state[i];
+   985		btScalar sr = t.slip / t.ideal_slip;
+   986		btScalar ar = t.slip_angle / t.ideal_slip_angle;
+   987		btScalar sq = sr * sr + ar * ar;
+   988	
+   989		return Clamp(sq * vq - btScalar(0.4), btScalar(0), btScalar(1));
+   990	}
+   991	
+
+=== carsound.cpp —— 载入 tire_squeal 采样，每轮一个声源，按轮位平移 | vd_carsound.cpp:168-178 ===
+   168			enginesounds.back().sound_source = sound.AddSource(soundptr, 0, true, true);
+   169		}
+   170	
+   171		//set up tire squeal sounds
+   172		for (int i = 0; i < 4; ++i)
+   173		{
+   174			std::shared_ptr<SoundBuffer> soundptr;
+   175			content.load(soundptr, carpath, "tire_squeal");
+   176			tiresqueal[i] = sound.AddSource(soundptr, i * 0.25, true, true);
+   177		}
+   178	
+
+=== carsound.cpp —— 每帧更新：增益=滑胎量，音高=1-sqrt(增益)×变化量 | vd_carsound.cpp:331-385 ===
+   331		}
+   332	
+   333		// update tire squeal sounds
+   334		for (int i = 0; i < 4; i++)
+   335		{
+   336			// make sure we don't get overlap
+   337			psound->SetSourceGain(gravelsound[i], 0);
+   338			psound->SetSourceGain(grasssound[i], 0);
+   339			psound->SetSourceGain(tiresqueal[i], 0);
+   340	
+   341			float maxgain = 0.3f;
+   342			float pitchvariation = 0.4f;
+   343			unsigned sound_active = 0;
+   344			const TrackSurface & surface = dynamics.GetWheelContact(WheelPosition(i)).GetSurface();
+   345			if (surface.type == TrackSurface::ASPHALT)
+   346			{
+   347				sound_active = tiresqueal[i];
+   348			}
+   349			else if (surface.type == TrackSurface::GRASS)
+   350			{
+   351				sound_active = grasssound[i];
+   352				maxgain = 0.4f; // up the grass sound volume a little
+   353			}
+   354			else if (surface.type == TrackSurface::GRAVEL)
+   355			{
+   356				sound_active = gravelsound[i];
+   357				maxgain = 0.4f;
+   358			}
+   359			else if (surface.type == TrackSurface::CONCRETE)
+   360			{
+   361				sound_active = tiresqueal[i];
+   362				maxgain = 0.3f;
+   363				pitchvariation = 0.25f;
+   364			}
+   365			else if (surface.type == TrackSurface::SAND)
+   366			{
+   367				sound_active = grasssound[i];
+   368				maxgain = 0.25f; // quieter for sand
+   369				pitchvariation = 0.25f;
+   370			}
+   371			else
+   372			{
+   373				sound_active = tiresqueal[i];
+   374				maxgain = 0;
+   375			}
+   376	
+   377			float squeal_gain = dynamics.GetTireSqueal(WheelPosition(i));
+   378			float squeal_pitch = std::sqrt(squeal_gain);
+   379			float gain = squeal_gain * maxgain;
+   380			float pitch = 1 - squeal_pitch * pitchvariation;
+   381	
+   382			btVector3 pos = dynamics.GetWheelPosition(WheelPosition(i));
+   383			psound->SetSourcePosition(sound_active, pos[0], pos[1], pos[2]);
+   384			psound->SetSourcePitch(sound_active, pitch);
+   385			psound->SetSourceGain(sound_active, gain);

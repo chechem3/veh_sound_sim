@@ -1,0 +1,36 @@
+# GitHub 仓库搜索记录（REST API GET /search/repositories，2026-12-13 抓取，未认证）
+# 参数: sort=stars order=desc per_page=50；查询词只匹配仓库名、描述与主题，不搜 README
+
+第1批 search_01 | engine sound simulator | 命中总数 101 | 本页返回 50 | 结果不完整: False | sha256 e96a581092c492d6cee8d9feea87f410f9452aec6ae2e88352c461c3ec00bc1c
+第1批 search_02 | engine sound synth | 命中总数 71 | 本页返回 50 | 结果不完整: False | sha256 df674b1f8645208f8957c9501bee609872971f6b235d56bbf769b91a881f84c3
+第1批 search_03 | Engine-Sim | 命中总数 7904 | 本页返回 50 | 结果不完整: False | sha256 e3c1463020073b4159e984999a5eb1d4ba8e9a061b7159e2c3305e1ae215dd58
+第1批 search_04 | car engine sound | 命中总数 160 | 本页返回 50 | 结果不完整: False | sha256 7c673663f68f7f3f6ea4c286c6c09fc4c3fe15571c809f30b6aee5a968919b5e
+第1批 search_05 | engine audio synthesis | 命中总数 269 | 本页返回 50 | 结果不完整: False | sha256 ddabdf523dd58cb4bc421b4ce5dc18aee7bbce0a01254fe78e6017114f0b22f4
+第1批 search_06 | rc engine sound | 命中总数 16 | 本页返回 16 | 结果不完整: False | sha256 b84c147d08ef907d36f74f095edb2bb4f68e3765f77cd7321a9b778b25d3b57a
+第1批 search_07 | engine sound esp32 | 失败: API rate limit exceeded for 139.226.115.2. (But here's the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.) | sha256 4527f9d4e03df4f1d6c0888568be248c01aae2e03f955b8b87af8135b268390a
+第1批 search_08 | vehicle sound simulator | 失败: API rate limit exceeded for 139.226.115.2. (But here's the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.) | sha256 4527f9d4e03df4f1d6c0888568be248c01aae2e03f955b8b87af8135b268390a
+第1批 search_09 | exhaust sound | 命中总数 67 | 本页返回 50 | 结果不完整: False | sha256 0711957cc77ce323f217225d18e85d0ad043cd2f1dd84a3d4fab68576f453a0c
+第1批 search_10 | active sound design vehicle | 命中总数 1 | 本页返回 1 | 结果不完整: False | sha256 d5073aa6e4ab0d39cdc0eb0ffcc4167c701df8ea92d94f91fa6fa2d8066d3150
+第1批 search_11 | engine sound generator | 命中总数 48 | 本页返回 48 | 结果不完整: False | sha256 94fc4ab5032285c145a691e43227b33914028d4ee1f785135995a61e0a55c782
+第1批 search_12 | motor sound simulator | 命中总数 7 | 本页返回 7 | 结果不完整: False | sha256 b074c4f2009ca10b2a5be52ad715ebe7b76483be2b104b26fd8f085dea4507c7
+第1批 search_13 | engine sound arduino | 命中总数 14 | 本页返回 14 | 结果不完整: False | sha256 5b823a9d1fcbd4ff85a3f4e5592a6943f4bc65b0a071a963c90355fc694979db
+第1批 search_14 | car sound synthesizer | 命中总数 10 | 本页返回 10 | 结果不完整: False | sha256 1ab234abc43387eeb630503cf6e4706c229fb337106062a76692519304714b60
+第1批 search_15 | engine sound unity | 命中总数 94 | 本页返回 50 | 结果不完整: False | sha256 8de8813f7bad407cc6ae79dfae664ec89d5c6cafd400d829f194ae74ba53f499
+第2批 search_01 | engine sound esp32 | 命中总数 30 | 本页返回 30 | 结果不完整: False | sha256 f6926720aca4479e59df4a81c7d91c2dd9f638a1857e7b9fb485257a7b0084ba
+第2批 search_02 | vehicle sound simulator | 命中总数 14 | 本页返回 14 | 结果不完整: False | sha256 d1188b0c7023daade84b07fde82c0545206b792788d3a5e1584afe0d3698a631
+第2批 search_03 | engine sound synthesizer | 命中总数 84 | 本页返回 50 | 结果不完整: False | sha256 87c3aa8a5b08f3cc7777e0c01781fa98c501a260dc4d3eeed2bee2e680b50823
+第2批 search_04 | active sound design | 命中总数 30 | 本页返回 30 | 结果不完整: False | sha256 8c5fa72bf2843ff00425046bef5360e53b952b0915f58d068fece3d0852c0248
+第2批 search_05 | engine sound teensy | 命中总数 1 | 本页返回 1 | 结果不完整: False | sha256 b66c98bb939f000e0deebe69050c940905b5eb634f930afaec15008369e02ae0
+第2批 search_06 | 声浪模拟 | 命中总数 17 | 本页返回 17 | 结果不完整: False | sha256 755446856a623099508a8433f0fc7cc2c528bcf44cf1ec4e4b154ca4167f7236
+第2批 search_07 | crankshaft audio synthesis | 命中总数 0 | 本页返回 0 | 结果不完整: False | sha256 08c082fdf7ca87ba911a2aabb0f0cf2d3e482a6feeaac9713e4578c20b2600b2
+第2批 search_08 | engine order synthesis | 命中总数 8 | 本页返回 8 | 结果不完整: False | sha256 29c04d38cdf39fcec7116a167613fb56d2e2f3dda3f96915eb1fd2b97258b89b
+第2批 search_09 | engine sound raspberry | 命中总数 9 | 本页返回 9 | 结果不完整: False | sha256 9721d9eccad700cef2cc1a0633d05f9b1a448c6c4613b1c95cc849ff3b7021ab
+第2批 search_10 | engine sound android | 命中总数 75 | 本页返回 50 | 结果不完整: False | sha256 fe04a978729208fde6d693297a09f57eaaa859f8b7f72d76df53ddfee74a1718
+第3批 search_01 | Granular-Synthesis-for-Engine-Audio | 命中总数 4 | 本页返回 4 | 结果不完整: False | sha256 4e987e18b5f1a15f42111a2ade105465dee8269562fd4a71feaa36d9ccd7725f
+第3批 search_02 | topic:engine-sound | 命中总数 14 | 本页返回 14 | 结果不完整: False | sha256 2b548e33f5f05a1b09964c80736f22d8c0094b63df9b7f1bea2366b7b90fe597
+第3批 search_03 | topic:engine-audio | 命中总数 2 | 本页返回 2 | 结果不完整: False | sha256 b4bc456395f5bbbe80cea72ba3e480da874e1a89bc6b7b7a80af64e9ea8182e3
+第3批 search_04 | car engine sound simulator | 命中总数 15 | 本页返回 15 | 结果不完整: False | sha256 ee385a8369e4575e538974e9cb337296060aa7a55bbf93e9212a3628a998d5a4
+第3批 search_05 | engine sound stm32 | 命中总数 4 | 本页返回 4 | 结果不完整: False | sha256 4e38f6b2123885b8c9e11c14c19d5d6bf7a751612a90385089b38f6ceb196419
+第3批 search_06 | 引擎声浪 | 命中总数 10 | 本页返回 10 | 结果不完整: False | sha256 ac8653b1a99d668df8c27c1ad451257a04e911b46c4f3c382c63f5cb22e97500
+第3批 search_07 | engine_sim | 命中总数 7904 | 本页返回 50 | 结果不完整: False | sha256 e3c1463020073b4159e984999a5eb1d4ba8e9a061b7159e2c3305e1ae215dd58
+第3批 search_08 | vehicle audio rpm | 命中总数 6 | 本页返回 6 | 结果不完整: False | sha256 2d17ba1478ffe74b2459bea3c0a6e10ca73018f6af1483ea0820f4e3b97d7a07

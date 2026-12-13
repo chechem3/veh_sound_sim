@@ -1,0 +1,88 @@
+# GitHub 仓库元数据（REST API GET /repos/{owner}/{repo}，2026-12-13 抓取，未认证）
+# 生成: github_meta.py。列: 仓库 | 星 | fork | 语言 | 许可证(SPDX) | 创建 | 最近推送 | 归档 | 默认分支 | 描述
+# 许可证一栏的 None 表示 API 没有识别出许可证文件（默认保留全部版权，不能当作可自由使用）
+# 文件名是查询时用的仓库地址；仓库改名或转移后 API 返回的是新名字，两行指向同一仓库时只列一次
+
+ange-yaghi/engine-sim | ★9710 | forks 989 | C++ | MIT | 创建 2021-12-18 | 推送 2024-06-17 | 在库 | master | Combustion engine simulator that generates realistic audio.
+    https://github.com/ange-yaghi/engine-sim  | JSON: ange-yaghi__engine-sim.json sha256 1960f0030e3fffaacde53aee0a39b467784a0b344fefde75697070f5100394cb
+Engine-Simulator/engine-sim-community-edition | ★3090 | forks 195 | None | None | 创建 2023-01-20 | 推送 2025-09-11 | 在库 | master | Combustion engine simulation game that generates realistic audio.
+    https://github.com/Engine-Simulator/engine-sim-community-edition  | JSON: Engine-Simulator__engine-sim-community-edition.json sha256 e2668cac167b762c66bee4def90a8bd3f862610eb30bd1849a273a0f5232b67b
+TheDIYGuy999/Rc_Engine_Sound_ESP32 | ★467 | forks 162 | C | None | 创建 2019-12-03 | 推送 2026-10-14 | 在库 | master | Allows to play vehicle engine sounds on an ESP32. Additional sounds can play in parallel with the engine sound! Controls your lights as well. compatible with SBUS, IBUS, PWM, PPM and SUMD signals.
+    https://github.com/TheDIYGuy999/Rc_Engine_Sound_ESP32  | JSON: TheDIYGuy999__Rc_Engine_Sound_ESP32.json sha256 c6b7a97fe1458fae53e65055ad132d7a6aa25f131613a6d625ea74418d38c191
+DasEtwas/enginesound | ★388 | forks 25 | Rust | MIT | 创建 2019-04-21 | 推送 2023-06-06 | 在库 | master | Procedural engine sound generator controlled via GUI or CLI
+    https://github.com/DasEtwas/enginesound  | JSON: DasEtwas__enginesound.json sha256 1299ed65344f0ba0b9588b4ad78e9ba955ecd6568e9cbed2617936f3a591131f
+markeasting/engine-audio | ★194 | forks 28 | TypeScript | MIT | 创建 2023-01-20 | 推送 2026-10-19 | 在库 | master | Engine sound simulator using WebAudio nodes
+    https://github.com/markeasting/engine-audio  | JSON: markeasting__engine-audio.json sha256 4891e0310d1de9125c85552dbbdc4a9ef0f80ddb565052c2c855fca701b54290
+TheDIYGuy999/Rc_Engine_Sound | ★119 | forks 43 | C | None | 创建 2017-01-08 | 推送 2023-03-31 | 在库 | master | Allows to play vehicle engine sounds on Arduino
+    https://github.com/TheDIYGuy999/Rc_Engine_Sound  | JSON: TheDIYGuy999__Rc_Engine_Sound.json sha256 a9081189c1dd5bd0ecacca5a03ec3b40a15510a18c7991e5d49bc58ec93daa76
+nicholas477/EngineSimulatorPlugin | ★57 | forks 7 | C++ | MIT | 创建 2022-11-29 | 推送 2023-10-28 | 在库 | main | Adds AngeTheGreat's Engine Simulator to Unreal Engine as a plugin. Integrates with Chaos Vehicle Physics
+    https://github.com/nicholas477/EngineSimulatorPlugin  | JSON: nicholas477__EngineSimulatorPlugin.json sha256 5123f80e398643691f76943cb3d3147e035d8a965cac6f82c60c2f4305375242
+Antonio-R1/engine-sound-generator | ★56 | forks 9 | JavaScript | MIT | 创建 2021-08-10 | 推送 2022-11-06 | 在库 | main | an engine sound generator written in JavaScript using the Web Audio API
+    https://github.com/Antonio-R1/engine-sound-generator  | JSON: Antonio-R1__engine-sound-generator.json sha256 da6fe463086563ae8affa2292510c5076f188908cfb7db35ceeee330f394832a
+Enginette/enginette | ★55 | forks 5 | JavaScript | MIT | 创建 2022-08-10 | 推送 2023-05-20 | 已归档 | main | Engine editor for the engine-sim
+    https://github.com/Enginette/enginette  | JSON: Enginette__enginette.json sha256 82cda7610c8df231bed372ac8f25b3f5ab9d756f03d16db363225c65e70154cb
+ATG-Simulator/VehicleNoiseSynthesizer | ★52 | forks 10 | C# | MIT | 创建 2023-07-08 | 推送 2026-07-21 | 在库 | main | VNS is an opensource free audio addon primarily designed for Unity to simulate vehicle sounds based on engine rpm similar to a granulator.
+    https://github.com/ATG-Simulator/VehicleNoiseSynthesizer  | JSON: ATG-Simulator__VehicleNoiseSynthesizer.json sha256 1ab329c601efe8e5065758aa13e9d62dc0ea8e61a1f4562b54dcf1f70ec471bc
+kirbyguy22/engine-sim-garage | ★46 | forks 24 | None | None | 创建 2022-08-12 | 推送 2022-09-03 | 在库 | main | A repository for custom parts and engines for AngeTheGreat's Engine Simulator: https://github.com/ange-yaghi/engine-sim
+    https://github.com/kirbyguy22/engine-sim-garage  | JSON: kirbyguy22__engine-sim-garage.json sha256 315563a1ac5897b5e85465f04d2a6925d0b16b21a51a56203ee2ea8348ffd622
+chrystianfarias/gta-fmod | ★39 | forks 11 | C++ | None | 创建 2022-01-13 | 推送 2022-05-09 | 在库 | main | GTA SA FMOD mod, realistic car engine sounds.
+    https://github.com/chrystianfarias/gta-fmod  | JSON: chrystianfarias__gta-fmod.json sha256 ff6a1e042aa246218c26668ca555b55ba7ecfaf0b8450196b04215e809fe87fc
+BeigeMatchbox/mojoEngineSim | ★38 | forks 16 | C++ | MIT | 创建 2014-07-08 | 推送 2014-07-12 | 在库 | master | None
+    https://github.com/BeigeMatchbox/mojoEngineSim  | JSON: BeigeMatchbox__mojoEngineSim.json sha256 672146e7679163067a660f2fa20c7573d8539fdcc85b55a5c0b6904633b5b994
+SyedOmarNooredu/Engine-sound-simulator--- | ★37 | forks 6 | Python | None | 创建 2021-02-14 | 推送 2022-03-05 | 在库 | master | Simulates engine sound
+    https://github.com/SyedOmarNooredu/Engine-sound-simulator---  | JSON: SyedOmarNooredu__Engine-sound-simulator---.json sha256 ccf4d000961925c58e0da5fa9b57acb565a8119ab14296188d84c84575bbeeb9
+Jonas-Hack/Granular-Synthesis-for-Engine-Audio | ★23 | forks 0 | C# | None | 创建 2022-04-21 | 推送 2022-04-23 | 在库 | main | Dynamic Vehicle Sounds in Unity
+    https://github.com/Jonas-Hack/Granular-Synthesis-for-Engine-Audio  | JSON: CombatWombatZockchster__Granular-Synthesis-for-Engine-Audio.json sha256 b82d5595674873d4ab77dbeaae87899a3465dfb32109a0dd9b02cf569093d310
+Jonas-Hack/Granular-Synthesis-for-Engine-Audio | ★23 | forks 0 | C# | None | 创建 2022-04-21 | 推送 2022-04-23 | 在库 | main | Dynamic Vehicle Sounds in Unity
+    https://github.com/Jonas-Hack/Granular-Synthesis-for-Engine-Audio  | JSON: Jonas-Hack__Granular-Synthesis-for-Engine-Audio.json sha256 b82d5595674873d4ab77dbeaae87899a3465dfb32109a0dd9b02cf569093d310；CombatWombatZockchster/Granular-Synthesis-for-Engine-Audio 这个地址现在重定向到它
+buntine/CarEngines | ★20 | forks 0 | JavaScript | CC0-1.0 | 创建 2015-05-27 | 推送 2018-02-10 | 在库 | master | Some simple techniques for generating car engine sound effects
+    https://github.com/buntine/CarEngines  | JSON: buntine__CarEngines.json sha256 8947eaa55987dad467538b55cd89ebef9cc7205c82b179909761f5c42df5ee52
+YigitSalihEmecen/Engine_Sim | ★19 | forks 1 | JavaScript | None | 创建 2026-08-07 | 推送 2026-10-18 | 在库 | main | a realistic engine sound simulator that works on your browser
+    https://github.com/YigitSalihEmecen/Engine_Sim  | JSON: YigitSalihEmecen__Engine_Sim.json sha256 c16461b2a76621c56cb4a6ffb3ebf45d0e1f7b03b57ca827bcc1550f3212a554
+jgardner8/engine-sound-simulator | ★16 | forks 2 | Python | None | 创建 2018-12-30 | 推送 2019-01-23 | 在库 | master | Simulates engine sounds from first principles
+    https://github.com/jgardner8/engine-sound-simulator  | JSON: jgardner8__engine-sound-simulator.json sha256 b8426c489f3ca91f4f0bb7f1b5bc6f6f3e6324d260fb18597f65398d1b34395e
+ogomez92/genny | ★14 | forks 2 | Python | None | 创建 2026-09-29 | 推送 2026-11-23 | 在库 | main | Procedural game-sound CLI for AI agents: synths, drums, sfx, car engines, formant speech (robot/evil robot/monster…), effects, loops. Includes a Claude Code skill.
+    https://github.com/ogomez92/genny  | JSON: ogomez92__genny.json sha256 8b9d4d6480e4f96ecccc9a65f98a1c41889f5754f05669f5291b409a788117f6
+Maxsimuss/EngineSynth | ★11 | forks 0 | C# | GPL-3.0 | 创建 2022-08-15 | 推送 2023-08-27 | 在库 | master | A tool to create engine noises for beamng!
+    https://github.com/Maxsimuss/EngineSynth  | JSON: Maxsimuss__EngineSynth.json sha256 eaddf3905bde6b9dfd77a1a44e2f0918bb76e3be6dc59ca4b9f8cabb006b93fc
+suchhodler-boop/MG4Zorst | ★11 | forks 1 | Java | None | 创建 2026-06-20 | 推送 2026-12-10 | 在库 | main | MG4 Exhaust Sounds
+    https://github.com/suchhodler-boop/MG4Zorst  | JSON: suchhodler-boop__MG4Zorst.json sha256 04b7ccf46d04cb6323bfed8501a78ec3af78694b83cd146095d7d62bc10d5330
+zolaski333/EngineLab | ★11 | forks 1 | C++ | MIT | 创建 2026-07-03 | 推送 2026-11-27 | 在库 | main | Real-time engine simulator: 1-D gas dynamics, combustion and exhaust sound, with a live 3-D X-ray view
+    https://github.com/zolaski333/EngineLab  | JSON: zolaski333__EngineLab.json sha256 c6916d060d79daa8201b8339c86a3f12caacccddba93ec4704f9c3157d9c429c
+rdoerfler/ptr-model | ★10 | forks 2 | Python | NOASSERTION | 创建 2026-01-31 | 推送 2026-09-10 | 在库 | main | This repository contains the implementation and trained models for the  Pulse-Train-Resonator (PTR), a deep learning architecture for engine sound  synthesis that directly models combustion pressure pulses and exhaust  propagation through differentiable synthesis components.
+    https://github.com/rdoerfler/ptr-model  | JSON: rdoerfler__ptr-model.json sha256 f74b8396f3e4f7474fde4f814065523c734fdb74a943a40ae45e54a81840c867
+Wasabules/revforge | ★9 | forks 1 | C++ | MIT | 创建 2026-11-01 | 推送 2026-12-01 | 在库 | main | A real-time physical simulation of a car and its sound: build an engine, drive it, listen from anywhere. C++20, WebAssembly, Svelte.
+    https://github.com/Wasabules/revforge  | JSON: Wasabules__revforge.json sha256 9755345b576e8c63752f9f97bbaf7d003d98d40789b91bfc1705b15db5855313
+r00ta/pimp-my-engine | ★8 | forks 0 | Python | GPL-3.0 | 创建 2019-01-08 | 推送 2019-02-05 | 在库 | master | Make your cheap car sound like a Ferrari
+    https://github.com/r00ta/pimp-my-engine  | JSON: r00ta__pimp-my-engine.json sha256 3d8d51a6d2f49f9f5bac412513af80f6e10ec098528da84e756e19d4bf94f701
+BitResonant/EV-engine-sound-sonification | ★5 | forks 0 | Max | NOASSERTION | 创建 2026-04-08 | 推送 2026-12-11 | 在库 | main | Real-time EV Active Sound Design (ASD) engine implementing hybrid wavetable/granular synthesis in Max MSP, driven by OBD-II telemetry via an OSC-Python bridge.
+    https://github.com/BitResonant/EV-engine-sound-sonification  | JSON: BitResonant__EV-engine-sound-sonification.json sha256 caec9d7c52750ab557df2a4c27305175b7b773019ff5e96acb6247208d2821e8
+dr-week/CAR-SOUND-CHANGER | ★4 | forks 0 | TypeScript | None | 创建 2026-06-07 | 推送 2026-09-27 | 在库 | main | An ultra-responsive, landscape-first Automotive Cockpit Launcher and procedural Synthetic Engine Sound Mod designed for aftermarket and OEM Android head units
+    https://github.com/dr-week/CAR-SOUND-CHANGER  | JSON: dr-week__CAR-SOUND-CHANGER.json sha256 4724475dfa7f396bfcee1684779e34b111b5ac87789e70a546fdf5fd4637438c
+geoffmyers/engine-sound-lab | ★4 | forks 1 | JavaScript | GPL-3.0 | 创建 2026-11-15 | 推送 2026-11-21 | 在库 | main | Build an engine and hear it: real-time synthesized engine sound from layout, firing order, aspiration and exhaust, driven through a clutch, gearbox and car, with 70 real-vehicle presets in a visual picker and a 3D cutaway engine built from the firing order. Web Audio and three.js.
+    https://github.com/geoffmyers/engine-sound-lab  | JSON: geoffmyers__engine-sound-lab.json sha256 8391d601f3cf2cdbd819b2507aac7dd598806250250e451020d3f3d59d9d374a
+rawcommit-dev/engine-sound-synth | ★3 | forks 1 | JavaScript | MIT | 创建 2026-12-06 | 推送 2026-12-07 | 在库 | main | Procedural car engine sound synthesizer for racing games (Web Audio API): firing-order pulses, exhaust, turbo, gearbox, rev limiter, seamless RPM loop export
+    https://github.com/rawcommit-dev/engine-sound-synth  | JSON: rawcommit-dev__engine-sound-synth.json sha256 9673088c2719e15f94a293bd98eb8d431a417a84bc644b3013018215602ee04e
+
+# 发布信息（REST API /releases/latest 与 /releases?per_page=5）
+
+## release_Engine-Simulator__engine-sim-community-edition.json: Not Found  sha256 3be3b9547eef51cc49a1de5d482554e118735d9b860dd24f5cf1b6eccc3ab69e
+
+## release_TheDIYGuy999__Rc_Engine_Sound_ESP32.json: None  sha256 3fd28c59803d15282355f8befeca9be94733be93db5e1acbb10cc30933ca231a
+
+## release_ange-yaghi__engine-sim.json: Not Found  sha256 3be3b9547eef51cc49a1de5d482554e118735d9b860dd24f5cf1b6eccc3ab69e
+
+## releases_Engine-Simulator__engine-sim-community-edition.json  sha256 41f17cdd1901822af49452d4299647b8c5111e882c6375e88b4da0b45c11c493
+  v0.1.14a | Alpha build - v0.1.14a | 发布 2023-04-30T15:19:24Z | 预发布 | 资产: engine-sim-v0.1.14a.zip 5775745 字节 下载 645445 次
+  v0.1.13a | Alpha build - v0.1.13a | 发布 2023-04-30T15:03:38Z | 预发布 | 资产: engine-sim-v0.1.13a.zip 33047714 字节 下载 7470 次
+  v0.1.12.2a | Alpha build - v0.1.12.2a | 发布 2023-01-29T14:40:49Z | 预发布 | 资产: engine-sim-build_0_1_12_2a.zip 32954976 字节 下载 64409 次
+  v0.1.12.1a | Alpha build - v0.1.12.1a | 发布 2023-01-29T05:18:30Z | 预发布 | 资产: engine-sim-build_0_1_12_1a.zip 32954914 字节 下载 2313 次
+  v0.1.12.0a | Alpha build - v0.1.12.0a | 发布 2023-01-20T23:46:51Z | 预发布 | 资产: engine-sim-build_0_1_12_0a.zip 32977546 字节 下载 15409 次
+
+## releases_ange-yaghi__engine-sim.json  sha256 04cd6f539de9ea2f9f41f2c7080441e41428f5cb4c5849c10f4bdd590a8d6406
+  v0.1.11a | v0.1.11a | 发布 2022-09-29T05:17:27Z | 预发布 | 资产: engine-sim-build_0_1_11a.zip 33016770 字节 下载 96460 次
+  v0.1.10a | v0.1.10a | 发布 2022-09-06T05:11:55Z | 预发布 | 资产: engine-sim-build_0_1_10a.zip 32859312 字节 下载 56180 次
+  v0.1.9a | v0.1.9a | 发布 2022-08-27T18:27:02Z | 预发布 | 资产: engine-sim-build_0_1_9a.zip 32916241 字节 下载 61975 次
+  v0.1.8a | v0.1.8a | 发布 2022-08-20T05:11:09Z | 预发布 | 资产: engine-sim-build_0_1_8a.zip 32918241 字节 下载 24214 次
+  v0.1.7a | v0.1.7a | 发布 2022-08-15T08:15:27Z | 预发布 | 资产: engine-sim-build_0_1_7a.zip 32907627 字节 下载 14683 次
+

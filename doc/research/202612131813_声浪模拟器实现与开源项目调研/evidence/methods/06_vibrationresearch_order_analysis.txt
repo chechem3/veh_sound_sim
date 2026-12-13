@@ -1,0 +1,20 @@
+证据文件 06 — Vibration Research 技术博客 "What is Order Analysis?"（含四冲程/点火次数与阶次关系的通俗解释）
+====================================================================
+URL: https://vibrationresearch.com/blog/what-is-order-analysis/
+最终 URL: 同上
+HTTP 状态: 200（curl 下载，python -I 脚本转文本）
+抓取时间: 2026-12-13
+页面标题: What is Order Analysis? — Vibration Research（振动测试仪器厂商官方博客）
+
+以下为原文片段（英文原样，标注小节）：
+
+[Orders of Rotational Vibration]（阶次定义与频率比例关系）
+"Engineers perform order analysis to identify how the vibration of an individual rotating component contributes to the overall vibration. Machine fatigue and damage are often related to the rotational speed (RPM) or its harmonics..."
+"For example, if an engine rotates at 900RPM (15Hz), then order 2 equals 30Hz, order 3 equals 45Hz, and so on. If the RPM increases to 1,200 (20Hz), the corresponding order values would be 40Hz, 60Hz, 80Hz, etc."
+
+[Orders of Rotational Vibration]（四冲程发动机点火与阶次次数的关系——B4 关键引句）
+"The number of harmonics depends on the number of events per revolution. For example, many four-cylinder, four-stroke automotive engines have a second-order vibration; for every engine revolution, half—or two—of the cylinders fire."
+
+[Recording Order Data]
+"One method is to perform a run-up or coast-down that steadily increases the RPM as a sweep and record with a tachometer."
+"Engineers can also employ order tracking, a more advanced analysis in the angular domain. Order tracking uses resampling to correspond the response to the angular position of the rotating component. The signal is sampled at steady angular increments and is unrelated to speed."

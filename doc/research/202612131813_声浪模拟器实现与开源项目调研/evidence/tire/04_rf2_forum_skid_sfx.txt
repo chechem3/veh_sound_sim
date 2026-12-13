@@ -1,0 +1,41 @@
+来源证据文件 04
+================
+URL: https://forum.studio-397.com/index.php?threads/sounds-of-tires.70512/
+最终 URL: 同上
+HTTP 状态: 通过 mcp__web_reader__webReader 工具读取成功（curl 直连未试；XenForo 页面）
+抓取时间: 2026-12-13 19:08
+页面标题: Sounds of tires | Studio-397 Forum（rFactor 2 官方论坛，General Discussion 版）
+作者/版本/发表日期: 论坛用户 philman，2021-10-04 发布（社区帖，非官方文档）
+
+支撑事实：rFactor 2 车辆 .sfx 声音文件中滑胎声的实现方式——按车轮独立播放 scrub/skid 样本，区分干/湿/草/泥/砾石表面，并有 ScrubFreq=(base, grip, speed, load) 四参数调制。原文引用（英文原样，来自 1 楼帖子）：
+
+背景（该玩家指出的默认问题）：
+"- the sound of skidding in a corner is the same, whether the track is dry or wet
+ - when you block the wheels when braking at high speed, the sound of the tires disappears"
+
+通过 upgrade.ini 覆盖官方车（Ferrari 488 GTE）声音的实际参数块：
+"UpgradeType=\"SOUNDS\"
+ {
+  UpgradeLevel=\"SKID SOUNDS (INSIDE)\"
+  {
+   // SKID SOUNDS
+   SFX=ScrubIndividually=1 // set to 1 to play individual sounds
+   SFX=ScrubFreq=(1.0,-0.55,0.005,-0.00002) // (<base>,<grip>,<speed>,<load>)
+   SFX=VS_INSIDE_TIRE_SCRUB=1.8, f488gte_SFX\scrub1_dry_in.wav
+   SFX=VS_INSIDE_SKID_DRY=1.4, f488gte_SFX\skid2_dry_in.wav
+   SFX=VS_INSIDE_SKID_WET=1.4, f488gte_SFX\skid2_wet_in.wav
+   SFX=VS_INSIDE_SKID_GRASS= f488gte_SFX\grass_skid.wav
+   SFX=VS_INSIDE_SKID_DIRT= f488gte_SFX\gravel_skid.wav
+   SFX=VS_INSIDE_SKID_GRAVEL= f488gte_SFX\gravel_skid.wav
+   SFX=
+  }"
+
+对参数含义的说明（原帖作者引述引擎注释）：
+"SFX=ScrubFreq=(1.0,-0.55,0.005,-0.00002) // (<base>,<grip>,<speed>,<load>)"
+
+效果描述：
+"the feeling of better feeling the car's skids by differentiating the front and the rear axle and you will be able to more easily dose your braking at high speed."
+
+楼主补充：这套机制是 rFactor 2 引擎原生的，"lines of code that have been part of RF2 since the beginning"。
+
+注：这是官方论坛上的社区帖；变量名（ScrubFreq、VS_INSIDE_SKID_*）与 isi/rF2 引擎 sfx 格式一致，可作为 rF2 滑胎声实现的证据，但非 Studio-397 官方文档。

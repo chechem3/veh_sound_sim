@@ -1,0 +1,46 @@
+证据文件 03 — Crankcase Audio 官网首页与 FAQ（REV 产品描述）
+====================================================================
+URL: https://www.crankcaseaudio.com 与 https://www.crankcaseaudio.com/faq
+最终 URL: 同上（curl 直连失败 000，改经 WebFetch 工具取得页面内容，下列引文为工具返回的逐字引句）
+HTTP 状态: WebFetch 成功获取（无状态码记录）；curl 000（TLS/网络阻断）
+抓取时间: 2026-12-13
+页面标题: Crankcase Audio（首页）、F.A.Q.（FAQ 页）
+作者/版本: Crankcase Audio Inc. 官方站点
+
+以下为原文片段（英文原样，标注所在页面/主题）：
+
+[首页 — 产品定位]
+"REV is an all-in-one solution created specifically to facilitate the creation and implementation of amazing sounding vehicle engines"
+
+[首页 — 工作原理]
+"It works in the frequency domain to allow bi-directional and variable speed playback of recorded accelerations"
+"with REV you can scrub through a recording of an accelerating (or decelerating) vehicle, either forwards or backwards"
+"without artificially altering the pitch of the source recording"
+"By preserving the pitch profile of the content, REV maintains the realism, character, and most importantly, the perceived power of the engine"
+"rather than simply looping a flat section at a static RPM"
+"Simple 'loopless' model (fewer moving parts means fewer voices)"
+
+[首页 — 工具组成]
+"A PC tool providing easy spectral analysis, engine cycle tracking and playback in a simulation mode"
+"A runtime component supporting, either C++ or C#/Mono allowing the playback of the engine content"
+"Audio Engine Simulator / Upshift/downshift patterning / Clutch modeling"（REV vehicle simulator 功能列表）
+"Download a trial demo of the REV Content Authoring Tool"
+"Hear the results of REV right away and download this stand alone simulator of a virtual vehicle"
+
+[首页 — 平台/游戏]
+"REV has shipped on all major hardware providers"
+"We've been in some of the best games in the industry"
+"had a presence on some of the largest titles out there"
+"REV has been run on PC, Mac, iPhone, Android, WinPhone, Xbox 360/One, PS3/4"
+
+[首页/FAQ — 中间件集成]
+"We have a partnership agreement with AK that makes it very easy to integrate REV into a game that is using Wwise."
+"We offer an FMOD designer/studio DSP plugin implementation of REV that has shipped on several games"
+"We have an unreal engine implementation"
+
+[FAQ — 与传统循环采样对比]
+"Demonstrably superior to loop-based models (increased aggression and believability)"
+"2/3 reduction over traditional loop model building"
+"Simulation supports rapid iteration – very low turnaround time"
+
+[未见于本页] 首页与 FAQ 均未点名具体游戏标题（如 Uncharted 4）；也未出现 "crankshaft audio synthesis" 一词。

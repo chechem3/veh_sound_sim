@@ -1,0 +1,21 @@
+来源证据文件 06
+================
+URL: https://www.asoundeffect.com/sound-library/isolated-tire-skids/
+最终 URL: 同上（curl 直连 403；经 mcp__web_reader__webReader 工具读取成功）
+HTTP 状态: （工具侧成功读取；HTTP 原始状态码不可见，curl 返回 403 被 WAF 拦截）
+抓取时间: 2026-12-13 19:08
+页面标题: Isolated Tire Skids | Car Sound Effects Library | asoundeffect.com
+作者/版本/发表日期: 商城产品页；授权方（Licensor）: Herutsu
+
+支撑事实（C3 产品侧）：商业音效库中存在专门的"滑胎声"库。页面原文（英文原样，来自页面 description 与正文）：
+
+"Fully Universal Category System (UCS) compliant sound effects library of isolated tire skids (without any engine sounds!). This library offers detailed recordings of various drifting sounds on tarmac with both onboard and exterior microphone perspectives – 22 files, 16 min 43 sec, a total of 472mb (24bit/96khz)."
+
+"The onboard recordings were captured with DPA 4060 and Sennheiser MKH 8020 microphones. The exterior recordings have both stereo and mono perspectives and were captured with Neumann KM184 and Sennheiser MKH 8060 microphones. Cars recorded: Porsche Taycan Turbo (2021) and Toyota GT86 (2014)."
+
+产品规格（页面正文表格）：
+"Licensor: Herutsu"
+"License type: Royalty-free - you can select the number of users on checkout"
+"Delivery: Instant - blazingly-fast - digital download"
+
+说明：该库为"漂移/滑胎"实录采样（onboard+外观双视角），印证游戏音频中滑胎声的典型素材形态是"一段真实滑胎循环采样"。

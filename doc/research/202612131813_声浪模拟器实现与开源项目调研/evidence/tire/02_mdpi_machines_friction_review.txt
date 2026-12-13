@@ -1,0 +1,21 @@
+来源证据文件 02
+================
+URL: https://www.mdpi.com/2075-1702/13/11/1005
+最终 URL: https://www.mdpi.com/2075-1702/13/11/1005 （curl -sL，HTTP 200）
+HTTP 状态: 200（原始 HTML 已存 /tmp/gsw_sub_tire/dl/mdpi_machines_friction.html）
+抓取时间: 2026-12-13 19:10
+页面标题: Tire–Road Interaction: A Comprehensive Review of Friction（MDPI Machines, 2025, 13(11), 1005，开放获取）
+作者/版本/发表日期: A. Soica 等，Machines 2025
+
+本文件支撑"滑移率/侧偏角与轮胎力饱和（摩擦圆概念的模型化）"相关事实。原文片段（英文原样）：
+
+--- 滑移率与摩擦系数的关系 ---
+"A higher temperature of the pavement, of the ambient environment, and of the air in the tire led to a lower hysteretic friction for a certain surface of the pavement and a certain slip ratio of the tire. Conversely, a lower tire slip ratio and a more highly macro-textured pavement resulted in higher friction."
+
+--- Dugoff 轮胎模型（combined slip 与力饱和的经典模型化） ---
+"The Dugoff tire model [97] is a semi-empirical model widely used in vehicle dynamics for representing tire–road interaction, particularly in longitudinal and lateral slip conditions. It accounts for both longitudinal and lateral forces under combined slip conditions. It is useful for realistic simulation of tire forces during maneuvers like braking while turning. The Dugoff model assumes a rigid wheel and constant vertical load, and the contact patch is modeled with a linear distribution of shear stresses until saturation. The model estimates tire forces as a function of slip ratio, slip angle, vertical load, and tire–road friction coefficient."
+
+--- 电动车大滑移率（支撑"急加速打滑"场景） ---
+"electric powertrains deliver instant and high torque at low speeds, often leading to larger slip ratios during acceleration or regenerative braking."
+
+说明：该综述主题是轮胎-路面摩擦，未专门讨论 squeal 声学；"摩擦圆（friction circle）"这一术语本身未在文中出现，用"combined slip 条件下的力饱和"这一原文表述替代。

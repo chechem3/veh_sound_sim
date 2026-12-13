@@ -1,0 +1,15 @@
+轮胎声子题证据清单（00_manifest.txt）
+子题：轮胎声音的模拟——物理机理、学术文献、游戏音频实践（重点：滑胎/打滑啸叫声）
+生成时间：2026-12-13（只读调研补充轮）
+原始下载存放：系统临时目录 /tmp/gsw_sub_tire/dl/（未执行任何下载文件）
+
+编号 | 标题 | URL | 抓取时间 | 证据文件名 | 支撑什么事实
+01 | Tyre–Road Interaction Noise: A Review of Generation Mechanisms, Measurement and Evaluation, and Noise-Reduction Technologies (Appl. Sci. 2026, 16(23):11838) | https://www.mdpi.com/2076-3417/16/23/11838 | 2026-12-13 19:06 | 01_mdpi_applsci_tyre_road_noise_review.txt | 滚动噪声机理：胎面块撞击→弯曲波；气泵效应；管共振；horn effect（楔形空间放大）；contact filtering（短波长激励）；频段（振动辐射 400–5000 Hz、气动 >1 kHz、谱峰 800–1250 Hz、horn effect >400 Hz）
+02 | Tire–Road Interaction: A Comprehensive Review of Friction (Machines 2025, 13(11):1005) | https://www.mdpi.com/2075-1702/13/11/1005 | 2026-12-13 19:10 | 02_mdpi_machines_friction_review.txt | 滑移率与摩擦的关系；Dugoff 模型（combined slip、剪切应力线性分布直至饱和、滑移率+侧偏角+载荷+摩擦系数→轮胎力）；电驱大滑移率场景
+03 | Rubber Friction: Theory, Mechanisms, and Challenges (arXiv 2507.18782v2) | https://arxiv.org/html/2507.18782v2 | 2026-12-13 19:12 | 03_arxiv_rubber_friction_stickslip.txt | 橡胶界面 stick-slip（粘滑）机理：Schallamach 提出的界面粘滑机制与脱离波；粘滑单元为特征尺寸 D 的分子链团簇（SBR 胎面胶）；干态滑移自接触区后缘起始并前传
+04 | Sounds of tires | Studio-397 Forum（rFactor 2 官方论坛帖，2021-10-04） | https://forum.studio-397.com/index.php?threads/sounds-of-tires.70512/ | 2026-12-13 19:08 | 04_rf2_forum_skid_sfx.txt | rF2 滑胎声实现：按轮独立 scrub/skid 样本；ScrubFreq=(base,grip,speed,load) 参数；SKID_DRY/WET/GRASS/DIRT/GRAVEL 分表面样本
+05 | Documentation/Engine/Sound/Tires - SCS Modding Wiki（ETS2/ATS 官方调制文档，2023-08-13 版） | https://modding.scssoft.com/wiki/Documentation/Engine/Sound/Tires | 2026-12-13 19:07 | 05_scs_modding_wiki_tires.txt | 官方文档：轮胎声按路面材质分 4 事件（asphalt/rumble/gravel/grass）；speed 参数控制音高+音量；skid_speed（m/s）= 车轮滑移速度
+06 | Isolated Tire Skids | Car Sound Effects Library（A Sound Effect 商城产品页，Licensor: Herutsu） | https://www.asoundeffect.com/sound-library/isolated-tire-skids/ | 2026-12-13 19:08 | 06_asoundeffect_isolated_tire_skids.txt | 产品侧：存在专门滑胎声商业库（22 个 UCS 格式文件、漂移实录、车内+车外双视角、Porsche Taycan/GT86 实录）
+07 | Introducing Everyday Vehicles – Car Sound Effects（Krotos Studio 博客） | https://krotos.studio/blog/car-driving-sfx | 2026-12-13 19:11 | 07_krotos_everyday_vehicles.txt | 产品侧（弱）：Krotos 车辆 SFX 产品线覆盖驾驶/引擎声；页面无轮胎/滑胎声内容（0 命中）——防止夸大其产品覆盖
+08 | Tire Sounds From Each Corner | Kunos Simulazioni 官方论坛（Assetto Corsa） | https://www.assettocorsa.net/forum/index.php?threads/tire-sounds-from-each-corner.35461/ | 2026-12-13 19:11 | 08_kunos_forum_tire_sounds.txt | AC 中轮胎滑胎声按轮独立发声、可用作抓地反馈（社区帖侧证）
+09 | Semantic Scholar API：Zhang & Yi "Static Tire/Road Stick–Slip Interactions: Analysis and Experiments" | https://api.semanticscholar.org/graph/v1/paper/cc3ca4aa337dd9173b2fea4ccf1e574c20b4d8ed | 2026-12-13 19:10 | 09_semanticscholar_stickslip_zhangyi.txt | 文献元数据：存在 IEEE/ASME Trans. Mechatronics 2014 的轮胎-路面 stick-slip 论文（DOI: 10.1109/TMECH.2013.2292872，非开放获取）

@@ -1,0 +1,20 @@
+来源证据文件 09
+================
+URL: https://api.semanticscholar.org/graph/v1/paper/cc3ca4aa337dd9173b2fea4ccf1e574c20b4d8ed?fields=title,abstract,year,authors.name,externalIds,openAccessPdf,isOpenAccess,venue
+最终 URL: 同上（curl，HTTP 200）
+HTTP 状态: 200（原始 JSON 已存 /tmp/gsw_sub_tire/dl/s2_paper_zhangyi.json）
+抓取时间: 2026-12-13 19:10
+页面标题: Semantic Scholar API 论文记录
+作者/版本/发表日期: Zhang & Yi，IEEE/ASME Transactions on Mechatronics, 2014
+
+支撑事实（C1 文献线索）：存在经同行评审的轮胎-路面 stick-slip（粘滑）相互作用研究。API 返回原文字段（JSON 原样）：
+
+{"paperId": "cc3ca4aa337dd9173b2fea4ccf1e574c20b4d8ed",
+ "externalIds": {"MAG": "2103516428", "DOI": "10.1109/TMECH.2013.2292872", "CorpusId": 11636787},
+ "title": "Static Tire/Road Stick–Slip Interactions: Analysis and Experiments",
+ "venue": "IEEE/ASME transactions on mechatronics",
+ "year": 2014,
+ "isOpenAccess": false,
+ "openAccessPdf": {"url": "", "status": "CLOSED", ...}}
+
+注意：摘要字段被出版商隐去（"Paper fields have been elided by the publisher: {'abstract'}"），全文未开放。本证据仅支撑"论文存在、题目、出处、年份"这一元数据事实；其内容结论不得引用。

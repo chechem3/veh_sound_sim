@@ -1,0 +1,35 @@
+来源编号: 07
+URL: https://itunes.apple.com/lookup?id=6787443044
+最终URL: https://itunes.apple.com/lookup?id=6787443044
+HTTP状态: 200 (经 WebFetch 抓取 Apple iTunes Lookup API 的 JSON 返回)
+抓取时间: 2026-12-13 18:32 (+0800)
+页面标题: Apple iTunes Lookup API JSON（App Store 美区条目 id=6787443044）
+版本/日期: trackName "Engine Sim - Sound Simulator"，version 1.8.9，currentVersionReleaseDate 2026-11-26
+说明: 该 App 即 WebSearch 检索到的 App Store 中文页名"Engine Sim – 汽车发动机声浪与改装模拟器"（美区条目）；中国区 lookup 返回 resultCount:0（未在中国区上架）。描述原文为英文，以下引用均为 description 字段原句。
+
+【基本信息（JSON 字段）】
+trackName: "Engine Sim - Sound Simulator"
+sellerName: "Sena Takasawa"
+price: 0.00 USD (Free)
+genres: Games, Simulation, Racing, Entertainment
+version: "1.8.9"；currentVersionReleaseDate: 2026-11-26T16:48:18Z；minimumOsVersion: "18.0"
+
+【description 原句：声音是实时合成而非录音循环】
+"Every sound is made live, not a recording on loop — so the same rev never sounds exactly the same twice"
+"Per-cylinder firing and uneven exhaust timing keep it from ever sounding like a loop"
+
+【description 原句：油门交互】
+"A throttle that reacts to exactly how hard you press: ease in for a soft idle, floor it for a full-throttle scream"
+"No complicated setup. Drag across the screen and feel how good a good engine sounds."
+
+【description 原句：挡位/转速/补油】
+"An H-pattern shifter (switch to paddles anytime) so you change gears yourself"
+"Practice rev-matching: brake, blip the throttle, shift. Nail it and it's smooth; botch it and you feel the driveline thump"
+"Color RPM gauge with a rev-limiter cutout"
+"Haptics that pulse with the revs, so you feel the engine in your hand"
+
+【description 原句：车型/引擎数量与改装】
+声音覆盖 "from a 660cc turbo kei car to a W16 hypercar"，转速达 "19,000 rpm" 的赛车 V10；共 "28 engine sounds"，从 "V-twin" 到 "W16, and a racing V10"；默认只解锁 inline-4，其余通过行驶里程解锁，也可看广告租用 "for 10 minutes after a short video ad"。
+"Tune each engine: spend miles earned by driving on mufflers, intakes, headers, superchargers, cams and ECU maps"
+"see your 0–100 km/h (0–62 mph) time, top speed and torque change on the spot"
+"Straight-pipe mode in the chassis tuning screen: open up the exhaust for more pops and bangs on lift-off"

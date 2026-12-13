@@ -1,0 +1,58 @@
+证据文件 04 — BeamNG.drive 官方文档 "Engine Sound Tuning"（车辆引擎声配置，采样+按转速/负载混合）
+====================================================================
+URL: https://documentation.beamng.com/modding/vehicle/sections/sounds/engine_audio/
+最终 URL: 同上
+HTTP 状态: 200（curl 下载，python -I 脚本去标签转文本）
+抓取时间: 2026-12-13
+页面标题: Engine Sound Tuning — BeamNG Documentation
+版本: 页脚 "Last modified: June 8, 2026"，BeamNG GmbH © 2026
+
+以下为原文片段（英文原样，标注小节标题）：
+
+[开篇]
+"Engine audio is built from several parts that are mixed together at runtime. The two main continuous layers are the engine sound and the exhaust sound. Other sounds, such as starter, shutoff, afterfire, turbo, supercharger, transmission, wind, tire, and impact sounds, are mixed around those main layers."
+
+[Engine and exhaust layers]
+"Most combustion vehicles use two sound configs:
+- soundConfig is the engine-side layer. It represents mechanical sound, induction sound, and sound emitted near the engine bay.
+- soundConfigExhaust is the exhaust-side layer. It represents the sound emitted from the exhaust outlet."
+"Interior sound depends on both layers and the vehicle's cabin filtering."
+
+[示例配置（原文 JSON 节选）]
+"soundConfig": {
+  "sampleName": "i4p_01600cc_motorsport_02_engine",
+  "intakeMuffling": 1,
+  "mainGain": -9,
+  "onLoadGain": 1,
+  "offLoadGain": 0.4,
+  "maxLoadMix": 0.67,
+  "minLoadMix": 0,
+  "fundamentalFrequencyCylinderCount": 4,
+  "eqFundamentalGain": 0,
+}
+
+[Sample and pitch]（由 RPM 计算基频 + 采样选型）
+"sampleName selects the blend sample set used for the sound."
+"fundamentalFrequencyCylinderCount tells the audio system how to calculate the engine's fundamental frequency from RPM. Set this to the real cylinder count of the sound source. A wrong value can make the sound feel pitched incorrectly or emphasize the wrong engine order."
+
+[Gain and load mix]（按负载混合采样）
+"onLoadGain and offLoadGain control the relative level of loaded and unloaded parts of the sample."
+"maxLoadMix and minLoadMix control the blend between off-load and on-load sound."
+
+[EQ and tone shaping]
+"The fundamental EQ controls the engine-order emphasis: Increase eqFundamentalGain if the sound lacks engine-order definition."
+
+[Smoothing]（RPM/负载平滑参数）
+"rpmSmootherInRate and rpmSmootherOutRate affect how fast RPM changes are followed by the sound."
+"loadSmootherInRate and loadSmootherOutRate affect how fast load changes are followed by the sound."
+
+[Exhaust routing and damage]（排气声学走物理排气路径）
+"Advanced exhaust audio depends on the physical exhaust route, not only the sound config. The exhaust path is normally a chain of beams marked with isExhaust, ending at one or more outlet nodes with audio and afterfire modifiers."
+"When an exhaust path is broken, the game can move sound and effects to the effective break point instead of always using the final tailpipe."
+
+[Interior checks]
+"cabinFilterCoef controls how strongly the vehicle interior filters outside sound."
+
+[采样的隐含说明]
+"Engine and exhaust samples are usually designed as pairs." / "Keep the engine and exhaust samples close in RPM range and character."
+（推断：采样集为按 RPM 分层的 blend sample set；文档原文使用 "blend sample set" 一词，未逐层展开 RPM 分层细节。）

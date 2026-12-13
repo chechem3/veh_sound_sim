@@ -1,0 +1,19 @@
+来源编号: 10
+URL: https://globalautoregs.com/rules/205-quiet-road-transport-vehicles
+最终URL: https://globalautoregs.com/rules/205-quiet-road-transport-vehicles
+HTTP状态: 200 (经 WebFetch 抓取)
+抓取时间: 2026-12-13 18:35 (+0800)
+页面标题: GAR | UN R138 Quiet Road Transport Vehicles（Global Automotive Regulations 平台的 UN R138 条目页）
+说明: A4 法规来源之一（UN R138 官方条目的 GAR 汇总页；UNECE 官网 unece.org 返回 403 未能直接抓取）。以下为页面原句。
+
+【法规要求 原文】
+"This Regulation requires an 'audible vehicle alerting system' (AVAS) to reduce the risk of collisions with vulnerable road users unable to aurally detect the presence of electrified vehicles."
+
+【条目元信息 原文】
+R138 has 3 series of amendments, 8 revision texts, and 62 contracting parties. It is overseen by GRBP (and formerly GRB).
+
+【页面其他信息】
+页面本身未列出适用车速范围与生效日期；相关修正案文件：WP.29/2024/66（UN R138 的 02 系列修正案，覆盖 M 与 N1 类车辆 reduced audibility，见 globalautoregs.com/documents/34984，本次仅见于搜索结果，未打开核实）。
+
+【与欧盟法规的对应（来自同一检索的 EU 540/2014 线索，未单独打开核实）】
+EU Regulation (EC) No 540/2014 与 UN R138 对应；欧盟层面的强制安装时间表与 56 dBA / 75 dBA 限值已在来源 06（Wikipedia Electric vehicle warning sounds）原文中给出。

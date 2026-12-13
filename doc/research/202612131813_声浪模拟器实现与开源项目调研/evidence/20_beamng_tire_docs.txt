@@ -1,0 +1,60 @@
+# BeamNG 官方文档中与轮胎声音相关的段落（原文摘录，行号为 curl + html2text 转文本后的行号）
+# 页面（HTTP 200，2026-12-13 抓取）:
+#   https://documentation.beamng.com/modding/vehicle/sections/wheels/
+#   https://documentation.beamng.com/modding/vehicle/sections/sounds/
+#   https://documentation.beamng.com/modding/vehicle/sections/soundscape/
+
+=== wheel radius 与轮胎声音（tireRadius 说明） | wheels.txt:276-292 ===
+  277	radius
+  279	name
+  281	float
+  282	type
+  284	0.5
+  285	default
+  287	Radius of tire tread (meters)
+  289	For a wheel that has no physical tire, but still needs tire sounds, this should be set to the same as hubRadius.
+  291	hubRadius
+
+=== tread（胎纹）影响轮胎声音 | wheels.txt:693-706 ===
+  694	1
+  695	default
+  697	How treaded the tire is.
+  699	A slick tire will be 0, an offroad tire about 0.9 and a standard tire 0.7.
+  701	This value is multiplied against a roughness coefficient for each ground type (mud has a high roughness, asphalt has very little) this means that a mud tire now works well in mud but mediocre on pavement, a slick works well on pavement but horribly on mud.
+  703	This value affects tire sounds, so it is important to set a realistic value even if the vehicle has no physical tires.
+  705	noLoadCoef
+
+=== softnessCoef —— 硬胎更容易啸叫 | wheels.txt:762-772 ===
+  762	0.6
+  763	default
+  765	Influences the time variant friction behavior of the tire.
+  767	Higher values (up to a maximum of 1) make the tire behave more like soft racing slick rubber, while lower values behave more like a harder tire compound.
+  769	It also affects tire sounds (harder tires squeal more), so it is important to set a realistic value even if the vehicle has no physical tires.
+  771	  Beam Generation Arguments
+
+=== 简化交通车把轮胎数据发给轮胎声音系统 | wheels.txt:1652-1678 ===
+ 1653	0.04
+ 1654	default
+ 1656	Smoother to replicate delay when releasing the brakes.
+ 1658	Mostly relevant with air brakes.
+ 1660	  Specific to simplified traffic cars
+ 1662	These arguments are used to send tire data to the tire sound system for simplified traffic vehicles which have no actual tires for optimization purposes.
+ 1664	hubRadiusSimple
+ 1666	name
+ 1668	number
+ 1669	type
+ 1671	Wheel hub radius as seen by the tire sound system.
+ 1673	When present, the tire sounds system will treat this value as the hub radius, and the actual hub radius will be treated as tire radius.
+ 1675	  Simple example
+ 1677	A simple tire-less wheel, not separated into individual components.
+
+=== Sounds 节的定位说明 | sounds.txt:129-136 ===
+  129	Sounds
+  131	This feature is supported as of BeamNG.tech and .drive version 0.28 to latest.
+  133	The Sounds section is used to override, modify or disable certain sounds. It is most useful for props to change their impact sounds, and to modify the vehicle interior muffling coefficient.
+  135	For engine and exhaust mix setup, see Engine Sound Tuning .
+
+=== soundscape 节的定位说明 | soundscape.txt:129-134 ===
+  129	Soundscape
+  131	The soundscape section is used to define which sounds will be used for different events, along with their emitter nodes.
+  133	Example of sounds include the horn, indicator sounds, and handbrake engagement sounds.

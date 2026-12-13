@@ -1,0 +1,20 @@
+来源编号: 08
+URL: https://itunes.apple.com/search?term=RevHeadz+engine+sounds&entity=software&limit=5
+最终URL: https://itunes.apple.com/search?term=RevHeadz+engine+sounds&entity=software&limit=5
+HTTP状态: 200 (经 WebFetch 抓取 Apple iTunes Search API 的 JSON 返回)
+抓取时间: 2026-12-13 18:34 (+0800)
+页面标题: Apple iTunes Search API JSON（关键词 RevHeadz engine sounds）
+说明: 以下为 JSON 结果中的字段与 description 原句（英文原样保留）。
+
+【RevHeadz Engine Sounds（iOS, trackId 793064343）】
+sellerName: "D.S LONG & SOUNDWAVE CONCEPTS PTY. LTD. & C.G WISE"
+description 原句（声音生成方式）: "incorporating sonic models of real engine sounds with real-world mechanical physical parameters"
+description 原句（交互）: "RevHeadz puts you in control of gear-shifts, brakes, and accelerator speed"
+description 原句（摩托车版 RevHeadz Motorbike Sounds, trackId 1157332115）: "Incorporating sonic models of real engine sounds, RevHeadz Motorbike Sounds accurately simulates real-world mechanical physical parameters" / "control throttle, speed, gear shifts, braking, and perform awesome tyre-screeching burnouts"
+
+【同类其他 App（对照参考，同一 API 返回）】
+- Engine Sounds: SuperRev（sellerName "YOUNESS HARNAFI", trackId 6770043689）: "SuperRev utilizes advanced real-time audio synthesis to seamlessly map premium acoustic recordings across the entire RPM band." / "Throttle and RPM Control: Push the limits of high-strung V10 screamers" / "Manual Gear Shifting: Experience crisp upshifts with realistic throttle cuts"
+- Engines sounds of super cars（sellerName "Miroslaw Kapalka", trackId 1431662518）: "original sounds of V6, V8, V10, V12 and W16 engines" / "sound of start and acceleration - up to maximum speeds"
+- RealEngineSim（sellerName "SOUND DESIGN LAB LLC", trackId 474392463）: "enjoy the real engine sound of cars and motorcycles made by the innovative engine sound synthesis technology." / "controlling the acceleration, braking, clutch, and shifting of manual transmission vehicles"
+
+【抓取方说明（非原文）】多数 App 采用"录音/声学模型+实时合成"混合表述；SuperRev 与 RealEngineSim 明确写出 synthesis。

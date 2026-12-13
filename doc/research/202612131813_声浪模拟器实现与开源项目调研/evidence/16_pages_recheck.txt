@@ -1,0 +1,160 @@
+# 复核记录：用 curl 直接抓取原文，按固定字符串搜出报告引用的句子（行号为转文本后的行号）
+抓取时间: 2026-12-13 18:59:16 +0800
+
+## BeamNG 官方文档 Engine Sound Tuning（HTTP 200）
+地址: https://documentation.beamng.com/modding/vehicle/sections/sounds/engine_audio/
+131:Engine audio is built from several parts that are mixed together at runtime. The two main continuous layers are the engine sound and the exhaust sound. Other sounds, such as starter, shutoff, afterfire, turbo, supercharger, transmission, wind, tire, and impact sounds, are mixed around those main layers.
+141:soundConfigExhaust is the exhaust-side layer. It represents the sound emitted from the exhaust outlet.
+221:fundamentalFrequencyCylinderCount tells the audio system how to calculate the engine’s fundamental frequency from RPM. Set this to the real cylinder count of the sound source. A wrong value can make the sound feel pitched incorrectly or emphasize the wrong engine order.
+259:onLoadGain and offLoadGain control the relative level of loaded and unloaded parts of the sample. They are useful for making throttle application more aggressive or making lift-off quieter.
+261:maxLoadMix and minLoadMix control the blend between off-load and on-load sound. A higher maxLoadMix gives more on-load character at full throttle. A higher minLoadMix keeps more on-load tone even when the engine is unloaded, which can be useful for some race or heavy-duty sounds but can make coasting feel unnatural if pushed too far.
+161:    "eqFundamentalGain": 0,
+172:    "eqFundamentalGain": -3,
+209:Use EQ for tone correction. eqFundamentalGain changes the engine order emphasis, the low/high EQ parameters shape broad character, and the shelf parameters trim the extremes.
+454:rpmSmootherInRate and rpmSmootherOutRate affect how fast RPM changes are followed by the sound.
+456:loadSmootherInRate and loadSmootherOutRate affect how fast load changes are followed by the sound.
+340:When an exhaust path is broken, the game can move sound and effects to the effective break point instead of always using the final tailpipe. This is why the exhaust path should follow the real routing from engine-side connection to outlet. If a decorative beam is marked as exhaust flow, damage behavior and sound emission can become confusing.
+211:Check the result from exterior, hood, and interior cameras. Interior balance is also affected by the vehicle sounds section, especially cabinFilterCoef.
+514:cabinFilterCoef controls how strongly the vehicle interior filters outside sound. A body may define a base value, then doors, roof panels, windows, or other cabin-closing parts can add to it.
+546:If interior audio feels unrealistic, check cabinFilterCoef and test with all relevant body panels installed.
+654: Last modified: June 8, 2026
+
+## arXiv 2606.21521（Doerfler 等，2026）（HTTP 200）
+地址: https://arxiv.org/abs/2606.21521v1
+20: View PDF HTML (experimental)  Abstract:Engine order enhancement is central in automotive sound design, where selective harmonics are synthesized to shape perceptual qualities such as sportiness, refinedness, or power. This paper investigates a neural network-based approach to combustion engine sound modeling that extends conventional engine order analysis and enhancement by deriving synthesis parameters from audio data with machine learning and incorporating stochastic components into the synthesis framework. The system parameterizes engine sounds as a compact representation capturing per-order and broadband timbral variation across the full RPM-torque operating range, while remaining manually tunable and compatible with established automotive audio frameworks. The approach leverages gradient-based optimization and analysis-by-synthesis through an end-to-end differentiable implementa
+20: View PDF HTML (experimental)  Abstract:Engine order enhancement is central in automotive sound design, where selective harmonics are synthesized to shape perceptual qualities such as sportiness, refinedness, or power. This paper investigates a neural network-based approach to combustion engine sound modeling that extends conventional engine order analysis and enhancement by deriving synthesis parameters from audio data with machine learning and incorporating stochastic components into the synthesis framework. The system parameterizes engine sounds as a compact representation capturing per-order and broadband timbral variation across the full RPM-torque operating range, while remaining manually tunable and compatible with established automotive audio frameworks. The approach leverages gradient-based optimization and analysis-by-synthesis through an end-to-end differentiable implementa
+20: View PDF HTML (experimental)  Abstract:Engine order enhancement is central in automotive sound design, where selective harmonics are synthesized to shape perceptual qualities such as sportiness, refinedness, or power. This paper investigates a neural network-based approach to combustion engine sound modeling that extends conventional engine order analysis and enhancement by deriving synthesis parameters from audio data with machine learning and incorporating stochastic components into the synthesis framework. The system parameterizes engine sounds as a compact representation capturing per-order and broadband timbral variation across the full RPM-torque operating range, while remaining manually tunable and compatible with established automotive audio frameworks. The approach leverages gradient-based optimization and analysis-by-synthesis through an end-to-end differentiable implementa
+22:  | Comments:  | Accepted for publication in the proceedings of the AES 6th International Automotive Audio Conference (Automotive Audio 2026), Detroit, MI, USA, July 2026
+13: [Submitted on 19 Jun 2026]
+
+## arXiv 2001.04643（Engel 等，DDSP，2020）（HTTP 200）
+地址: https://arxiv.org/abs/2001.04643
+20: View PDF HTML (experimental)  Abstract:Most generative models of audio directly generate samples in one of two domains: time or frequency. While sufficient to express any signal, these representations are inefficient, as they do not utilize existing knowledge of how sound is generated and perceived. A third approach (vocoders/synthesizers) successfully incorporates strong domain knowledge of signal processing and perception, but has been less actively researched due to limited expressivity and difficulty integrating with modern auto-differentiation-based machine learning methods. In this paper, we introduce the Differentiable Digital Signal Processing (DDSP) library, which enables direct integration of classic signal processing elements with deep learning methods. Focusing on audio synthesis, we achieve high-fidelity generation without the need for large autoregressive models or adve
+13: [Submitted on 14 Jan 2020]
+
+## Journal of Vibroengineering（Chen & Zhang，2021）（HTTP 200）
+地址: https://www.extrica.com/article/21920
+49:The synthesised sound of a car engine is used to alert people to the approach of an electric vehicle, to personalise the sound of an engine and for virtual reality. A methodology for synthesising engine sound based on concatenating samples is proposed. First, using filtering, the engine sound is decomposed into a combination of low-frequency harmonics that depend on the engine speed and high-frequency narrowband amplitude-modulated signals. The high-frequency signals are modulated by the harmonics that depend on the engine speed. The carrier and envelope of the amplitude-modulated signal are extracted with a Hilbert transform. The decomposed segments are concatenated by overlap smoothing. All the concatenated segments are assembled to form a synthesised sound. Finally, the synthesised sound is evaluated using the cepstrum distance and subjective auditory experiment, and it is compared
+49:The synthesised sound of a car engine is used to alert people to the approach of an electric vehicle, to personalise the sound of an engine and for virtual reality. A methodology for synthesising engine sound based on concatenating samples is proposed. First, using filtering, the engine sound is decomposed into a combination of low-frequency harmonics that depend on the engine speed and high-frequency narrowband amplitude-modulated signals. The high-frequency signals are modulated by the harmonics that depend on the engine speed. The carrier and envelope of the amplitude-modulated signal are extracted with a Hilbert transform. The decomposed segments are concatenated by overlap smoothing. All the concatenated segments are assembled to form a synthesised sound. Finally, the synthesised sound is evaluated using the cepstrum distance and subjective auditory experiment, and it is compared
+69:In this study, synthesising engine sound based on sampling is discussed since the use of sampled engine sounds is widespread in practice [3, 8]. The auditory characteristics of synthesised engine sound can be improved by minimising the discontinuities at the concatenation points. High frequencies are concatenated in smoothing because of their contribution to the auditory characteristics. In this paper, the high-frequency part of engine sound is considered to be composed of different carriers and envelopes, and it is separated by 1/3 octave filtering and a Hilbert transform. Overlap smoothing is used to decrease the discontinuities due to the concatenation. Subjective and objective evaluations show that the synthesised signal is closer to the raw engine sound.
+101:The high-pass components are amplitude modulated. For a high-frequency component f(t), the Hilbert transform is defined as:
+1:     Synthesising the sound of a car engine based on envelope decomposition and overlap smoothing - Extrica
+21:Synthesising the sound of a car engine based on envelope decomposition and overlap smoothing
+49:The synthesised sound of a car engine is used to alert people to the approach of an electric vehicle, to personalise the sound of an engine and for virtual reality. A methodology for synthesising engine sound based on concatenating samples is proposed. First, using filtering, the engine sound is decomposed into a combination of low-frequency harmonics that depend on the engine speed and high-frequency narrowband amplitude-modulated signals. The high-frequency signals are modulated by the harmonics that depend on the engine speed. The carrier and envelope of the amplitude-modulated signal are extracted with a Hilbert transform. The decomposed segments are concatenated by overlap smoothing. All the concatenated segments are assembled to form a synthesised sound. Finally, the synthesised sound is evaluated using the cepstrum distance and subjective auditory experiment, and it is compared
+
+## Vibration Research：What is Order Analysis?（HTTP 200）
+地址: https://vibrationresearch.com/blog/what-is-order-analysis/
+75:For example, if an engine rotates at 900RPM (15Hz), then order 2 equals 30Hz, order 3 equals 45Hz, and so on. If the RPM increases to 1,200 (20Hz), the corresponding order values would be 40Hz, 60Hz, 80Hz, etc.
+87:The number of harmonics depends on the number of events per revolution. For example, many four-cylinder, four-stroke automotive engines have a second-order vibration; for every engine revolution, half—or two—of the cylinders fire.
+99:Engineers can also employ order tracking, a more advanced analysis in the angular domain. Order tracking uses resampling to correspond the response to the angular position of the rotating component. The signal is sampled at steady angular increments and is unrelated to speed. Order tracking collects samples per revolution, and the signal’s amplitude and phase are a function of orders.
+
+## Crankcase Audio REV 2 Quickstart Guide（PDF，HTTP 200，pdftotext 转文本）
+地址: https://media.gowwise.com/documents/library/CrankcaseAudioREV_Quickstart_Guide_en.pdf
+13:This guide is copyrighted ©2023 by Crankcase Audio Inc.
+63:The Cycle Tracking phase uses an advanced harmonic detection algorithm to create a
+67:(represented by a darker, thicker line) happens to be the eighth harmonic:
+104:can shift the tracking by using the +1 Octaves or -1 Octaves options until the RPM
+135:The simulation tab is an advanced parameter control and modeling section which is a
+124:uses multiple harmonics to guide its tracking, so it is quite safe to ignore the very low-
+
+## Ansys 帮助文档：What Order Analysis Is（HTTP 200）
+地址: https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/Sound_SAS_UG/Sound/UG_SAS/what_order_analysis__is_76022.html
+13:Each part of rotating machines produces a sound and a vibration pattern that contributes to the whole machine's sound and vibration. This type of sound is generally related to a RPM profile, which is the evolution in time of the Revolution Per Minute (RPM). The harmonics and partial components related to this rotational speed are called orders. Their respective frequency is directly proportional to the speed of revolution. Usually the fundamental frequency of this phenomenon is called order #1, and order #N is the N-th harmonic of this fundamental.
+13:Each part of rotating machines produces a sound and a vibration pattern that contributes to the whole machine's sound and vibration. This type of sound is generally related to a RPM profile, which is the evolution in time of the Revolution Per Minute (RPM). The harmonics and partial components related to this rotational speed are called orders. Their respective frequency is directly proportional to the speed of revolution. Usually the fundamental frequency of this phenomenon is called order #1, and order #N is the N-th harmonic of this fundamental.
+
+## Acta Acustica（Dupré 等，2023）
+地址: https://acta-acustica.edpsciences.org/articles/aacus/full_html/2023/01/aacus220112/aacus220112.html
+HTTP 403（本机 curl 没取到，对应内容见 evidence/industry、evidence/methods 的快照）
+
+## Wikipedia：Active sound design
+地址: https://en.wikipedia.org/wiki/Active_sound_design
+HTTP ERR(000)（本机 curl 没取到，对应内容见 evidence/industry、evidence/methods 的快照）
+
+## Wikipedia：Electric vehicle warning sounds
+地址: https://en.wikipedia.org/wiki/Electric_vehicle_warning_sounds
+HTTP ERR(000)（本机 curl 没取到，对应内容见 evidence/industry、evidence/methods 的快照）
+
+## Crankcase Audio 官网（HTTP 200）
+地址: https://www.crankcaseaudio.com
+37:REV is an all-in-one solution to implementing a realistic sounding vehicle in your video game. It works in the frequency domain to allow bi-directional and variable speed playback of recorded accelerations, rather than simply looping a flat section at a static RPM.
+117:Simple ‘loopless’ model (fewer moving parts means fewer voices)
+
+## Global Automotive Regulations：UN R138 Quiet Road Transport Vehicles（HTTP 200）
+地址: https://globalautoregs.com/rules/205-quiet-road-transport-vehicles
+344:This Regulation requires an “audible vehicle alerting system” (AVAS) to reduce the risk of collisions with vulnerable road users unable to aurally detect the presence of electrified vehicles.
+39:  |  Ad Hoc Group on WLTP 04/05 Series of Amendments | Session 12 | 7 Jan 2027
+316:3 series of amendments
+365: TFQRTV Task Force on QRTV and UN R138 02 series of amendments
+
+## Apple iTunes 接口（HTTP 200，JSON）
+地址: https://itunes.apple.com/lookup?id=6787443044
+resultCount: 1
+trackId: 6787443044
+trackName: Engine Sim - Sound Simulator
+sellerName: Sena Takasawa
+version: 1.8.9
+currentVersionReleaseDate: 2026-11-26T16:48:18Z
+[Every sound is made live] Every sound is made live, not a recording on loop — so the same rev never sounds exactly the same twice - Straight-pipe mode in the chassis tuning screen: open up the exh
+[Per-cylinder firing] Per-cylinder firing and uneven exhaust timing keep it from ever sounding like a loop - Tune each engine: spend miles earned by driving on mufflers, intakes, headers, supe
+[28 engine sounds] 28 engine sounds: V-twin, turbo kei car (660cc), inline-4, inline-5, inline-6, boxer-4, flat-6, V6, cross-plane and flat-plane V8s, V10, V12, W16, and a racing V10 to 19,
+[H-pattern shifter] H-pattern shifter (switch to paddles anytime) so you change gears yourself - Practice rev-matching: brake, blip the throttle, shift. Nail it and it's smooth; botch it and
+[Straight-pipe mode] Straight-pipe mode in the chassis tuning screen: open up the exhaust for more pops and bangs on lift-off - Haptics that pulse with the revs, so you feel the engine in you
+
+
+## Apple iTunes 接口（HTTP 200，JSON）
+地址: https://itunes.apple.com/search?term=RevHeadz+engine+sounds&entity=software&limit=5
+resultCount: 5
+trackId: 793064343
+trackName: RevHeadz Engine Sounds
+sellerName: D.S LONG & SOUNDWAVE CONCEPTS PTY. LTD. & C.G WISE
+version: 1.24
+currentVersionReleaseDate: 2026-05-29T00:38:01Z
+[sonic models of real engine sounds] sonic models of real engine sounds with real-world mechanical physical parameters including speedometer, tachometer, accelerator, brake, drive ratios, drive lashing, engi
+[real-time audio synthesis] MISSING
+[engine sound synthesis technology] MISSING
+[RevHeadz puts you in control] RevHeadz puts you in control of gear-shifts, brakes, and accelerator speed, incorporating sonic models of real engine sounds with real-world mechanical physical parameter
+
+trackId: 6770043689
+trackName: Engine Sounds: SuperRev
+sellerName: YOUNESS HARNAFI
+version: 1.0.4
+currentVersionReleaseDate: 2026-11-29T18:36:21Z
+[sonic models of real engine sounds] MISSING
+[real-time audio synthesis] real-time audio synthesis to seamlessly map premium acoustic recordings across the entire RPM band. Experience the organic transition from a deep, rumbling idle up to a s
+[engine sound synthesis technology] MISSING
+[RevHeadz puts you in control] MISSING
+
+trackId: 1431662518
+trackName: Engines sounds of super cars
+sellerName: Miroslaw Kapalka
+version: 1.4.3
+currentVersionReleaseDate: 2026-02-13T01:50:06Z
+[sonic models of real engine sounds] MISSING
+[real-time audio synthesis] MISSING
+[engine sound synthesis technology] MISSING
+[RevHeadz puts you in control] MISSING
+
+trackId: 1157332115
+trackName: RevHeadz Motorbike Sounds
+sellerName: D.S LONG & SOUNDWAVE CONCEPTS PTY. LTD. & C.G WISE
+version: 1.2
+currentVersionReleaseDate: 2017-12-05T02:37:24Z
+[sonic models of real engine sounds] sonic models of real engine sounds, RevHeadz Motorbike Sounds accurately simulates real-world mechanical physical parameters including speedometer, tachometer, throttle, 
+[real-time audio synthesis] MISSING
+[engine sound synthesis technology] MISSING
+[RevHeadz puts you in control] MISSING
+
+trackId: 474392463
+trackName: RealEngineSim
+sellerName: SOUND DESIGN LAB LLC
+version: 2.1.3
+currentVersionReleaseDate: 2016-11-11T00:54:33Z
+[sonic models of real engine sounds] MISSING
+[real-time audio synthesis] MISSING
+[engine sound synthesis technology] engine sound synthesis technology. RealEngineSim uses technology completed through years of research by engine sound professionals in Hamamatsu, a region known as a home 
+[RevHeadz puts you in control] MISSING
+
+
+## Google Patents（本机 curl 连接超时，状态见 00_manifest.txt）
+前四篇的原文片段是调研当时用网页阅读工具存下的，见 evidence/industry/01~04；
+CN116279112B、CN112259067A 两篇没能打开，报告中记为未核实。

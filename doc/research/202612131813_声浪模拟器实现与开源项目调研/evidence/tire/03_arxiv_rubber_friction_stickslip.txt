@@ -1,0 +1,23 @@
+来源证据文件 03
+================
+URL: https://arxiv.org/html/2507.18782v2
+最终 URL: https://arxiv.org/html/2507.18782v2 （curl -sL，HTTP 200）
+HTTP 状态: 200（原始 HTML 已存 /tmp/gsw_sub_tire/dl/arxiv_rubber.html）
+抓取时间: 2026-12-13 19:12
+页面标题: Rubber Friction: Theory, Mechanisms, and Challenges（arXiv 预印本，开放获取）
+作者/版本/发表日期: arXiv 2507.18782v2（2025）
+
+本文件支撑"橡胶界面的 stick-slip（粘滑）运动"机理概念。注意：该文是橡胶摩擦综述（涉及轮胎橡胶 SBR），讨论的是接触界面微观尺度的 stick-slip，并非轮胎啸叫本身。原文片段（英文原样）：
+
+--- 引言（Schallamach 的 stick-slip 机制） ---
+"Schallamach proposed a stick-slip mechanism at the interface and discovered detachment waves (Schallamach waves) that characterize the sliding of soft rubber on smooth surfaces."
+
+--- 界面基本粘滑单元（分子链团簇级别） ---
+"The actual elementary stick-slip units are not likely to be individual molecular segments, but rather small patches of molecular segments with a characteristic size D."
+"D is the characteristic size of the interfacial units that undergo stick–slip–stick motion. Results are for styrene–butadiene (SB) rubber."
+"rubber molecules at the sliding interface may undergo stick-slip motion [see Fig. 12(a)-(c)], as first suggested by Schallamach. This results in a friction force contribution proportional to the real contact area A."
+
+--- 滑移起始位置（dry vs 湿） ---
+"In the dry state, slip initiates at the trailing edge and propagates forward, resulting in a breakloose friction force that is approximately equal to the kinetic friction force. In the presence of water, slip initiates more uniformly along the interface, leading to a breakloose friction force that is larger than the kinetic friction force. In the images, green areas indicate stick regions and red areas indicate slip regions."
+
+说明：该文未给出轮胎啸叫的频段；"干燥时滑移从接触区后缘（trailing edge）起始并向前传播"这一段与接触区内 stick/slip 区域分布直接相关。

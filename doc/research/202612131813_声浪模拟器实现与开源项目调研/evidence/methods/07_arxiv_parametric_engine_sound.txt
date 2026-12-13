@@ -1,0 +1,20 @@
+证据文件 07 — arXiv 2606.21521 "Gradient-Based Learning of Parametric Engine Sound Representations..."（基于阶次的参数化合成 + 神经网络学习参数，2026 AES 汽车音频会议）
+====================================================================
+URL: https://arxiv.org/abs/2606.21521v1
+最终 URL: 同上
+HTTP 状态: 200（curl 下载，python -I 脚本转文本）
+抓取时间: 2026-12-13
+标题: Gradient-Based Learning of Parametric Engine Sound Representations for Real-Time Resynthesis and Tuning on Embedded Systems
+作者: Robin Doerfler, Matthieu Kuntz, Clemens Zimmer
+发表: Proceedings of the 2026 AES 6th International Automotive Audio Conference (Automotive Audio 2026), Detroit, MI, USA, July 2026, paper 27；arXiv 提交 2026-06-19
+
+以下为原文片段（英文原样）：
+
+[Abstract]
+"Engine order enhancement is central in automotive sound design, where selective harmonics are synthesized to shape perceptual qualities such as sportiness, refinedness, or power. This paper investigates a neural network-based approach to combustion engine sound modeling that extends conventional engine order analysis and enhancement by deriving synthesis parameters from audio data with machine learning and incorporating stochastic components into the synthesis framework. The system parameterizes engine sounds as a compact representation capturing per-order and broadband timbral variation across the full RPM-torque operating range, while remaining manually tunable and compatible with established automotive audio frameworks. The approach leverages gradient-based optimization and analysis-by-synthesis through an end-to-end differentiable implementation. The resulting synthesis parameter set is directly transferable to conventional DSP implementations for deployment on embedded targets. Spectral metrics and listening tests confirm high reconstruction fidelity, and integration into an established automotive audio development platform (EVx Suite) demonstrates technical feasibility on deployment-ready embedded systems."
+
+[Comments（arXiv 页面元数据）]
+"Accepted for publication in the proceedings of the AES 6th International Automotive Audio Conference (Automotive Audio 2026), Detroit, MI, USA, July 2026"
+"Subjects: Sound (cs.SD); Audio and Speech Processing (eess.AS)"
+
+[推断说明] 该文将"传统引擎阶次分析与增强"作为已有方法基线，用端到端可微实现/机器学习自动从录音导出阶次合成参数；描述与 Dupré et al. 2023 的阶次模型传统一致（后者见证据 01）。

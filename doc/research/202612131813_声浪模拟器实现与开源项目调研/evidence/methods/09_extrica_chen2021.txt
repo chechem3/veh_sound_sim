@@ -1,0 +1,24 @@
+证据文件 09 — Chen & Zhang 2021 "Synthesising the Sound of a Car Engine Based on Envelope Decomposition"（基于采样/拼接的引擎声合成）
+====================================================================
+URL: https://www.extrica.com/article/21920
+最终 URL: 同上
+HTTP 状态: 200（curl 下载，python -I 脚本转文本；题录信息经 WebFetch 复核）
+抓取时间: 2026-12-13
+标题: Synthesising the Sound of a Car Engine Based on Envelope Decomposition
+作者: Fan Chen, Xiaoyu Zhang
+期刊: Journal of Vibroengineering, Vol. 23, Issue 5, pp. 1254–1266, 2021（published August 11, 2021）
+DOI: 10.21595/jve.2021.21920
+
+以下为原文片段（英文原样）：
+
+[Abstract]
+"The synthesised sound of a car engine is used to alert people to the approach of an electric vehicle, to personalise the sound of an engine and for virtual reality. A methodology for synthesising engine sound based on concatenating samples is proposed. First, using filtering, the engine sound is decomposed into a combination of low-frequency harmonics that depend on the engine speed and high-frequency narrowband amplitude-modulated signals. The high-frequency signals are modulated by the harmonics that depend on the engine speed. The carrier and envelope of the amplitude-modulated signal are extracted with a Hilbert transform. The decomposed segments are concatenated by overlap smoothing. All the concatenated segments are assembled to form a synthesised sound. Finally, the synthesised sound is evaluated using the cepstrum distance and subjective auditory experiment, and it is compared with the raw engine sound and other synthesised sound."
+
+[Highlights（原文列表）]
+"- The engine sound is decomposed into the low-frequency part composed of the fundamental frequency and its orders, the carriers and envelopes of the high-frequency narrowband components.
+- The decomposed segments are concatenated by overlap smoothing, respectively.
+- The synthesised sound is evaluated using the cepstrum distance and mean opinion score.
+- This approach can synthesise engine sound samples of any length."
+
+[Introduction 第一句]
+"Generated car engine sounds are useful in many situations."

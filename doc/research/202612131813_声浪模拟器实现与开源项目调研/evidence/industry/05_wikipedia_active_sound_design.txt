@@ -1,0 +1,42 @@
+来源编号: 05
+URL: https://en.wikipedia.org/wiki/Active_Sound_Design
+最终URL: https://en.wikipedia.org/wiki/Active_sound_design
+HTTP状态: 200 (经 web reader 抓取)
+抓取时间: 2026-12-13 18:22 (+0800)
+页面标题: Active sound design - Wikipedia
+版本/日期: 页面发布时间元数据 2014-09-09；抓取时为 2026-12 当前版本（MediaWiki 1.46.0-wmf.18）
+说明: A2 车厂原厂方案总览来源。正文保存英文原文片段（原样保留）。
+
+【定义与各家名称】
+"Active sound design is an acoustic technology concept used in automotive vehicles to alter or enhance the sound inside and outside of the vehicle. Active sound design (ASD) often uses active noise control and acoustic enhancement techniques to achieve a synthesized vehicle sound."
+
+"ASD exists under multiple names, like Acura's Active Sound Control, Kia's Active Sound System, Volkswagen's Soundaktor, and QNX's Acoustic Management System."
+
+【Engine Sound Enhancement (ESE)：信号来源与放音位置】
+"Engine sound enhancement (ESE) is a technology that allows manufacturers to enhance engine sounds with synthetic noise composed from live engine data, including components such as engine revolutions per minute (RPM) and engine torque. This synthetically composed sound is relayed through interior or exterior vehicle speakers."
+
+【输入信号】
+"Active sound design (ASD) takes inputs from engine and vehicle speed, pedal input, exhaust noise, and vehicle vibrations to change the interior and exterior noise of the vehicle."
+
+"To capture the missing orders, the engine load condition is identified by acceleration sensors on the engine of older vehicles, or by way of the Controller Area Network bus (CAN-bus) in modern cars."
+
+【电动车的虚拟声浪（合成方式）】
+"In electric and fuel cell vehicles, virtual (synthetic) sounds are often used to accommodate for the absence of a combustion engine sound." … "In modern EVs, the stock vehicle noise is masked with an RPM-dependent low-pass-filtered sound. This low-pass-filtered sound is a lower-frequency synthetic sound that is based on the EV's actual engine parameters, like speed and load."
+
+【BMW M5 实例】
+"In vehicle models such as the BMW M5, an engine management system enhances the sounds provided by speed and engine power by filtering through the audio data it receives. Drivers can select a driving setting that will modify the interior acoustics as well as the actual performance of the vehicle."
+
+【Kia Stinger 实例（驾驶模式联动车内声浪响度）】
+"Similarly, the Kia Stinger features five drive modes (eco, comfort, smart, sport, and custom) that adjust the loudness and aggressiveness of the sound inside the vehicle cabin."
+
+【Porsche 实例（机械式声浪传递：亥姆霍兹共振器+声音导管）】
+"Porsche's ASD implementation combines a Helmholtz resonator and sound symposer to transport engine sounds directly into the vehicle cabin. The Helmholtz universal resonator restricts engine sound through an electronically controlled valve that oscillates with air, much like the sound that is emitted when one blows over the top of a bottle. The sound symposer consists of a line of plastic tubing with a membrane and flap valve that behave much like a human ear. When the Sport button is pressed, the resonator and sound symposer open fully to amplify the engine sound in the vehicle cabin."
+
+【消费者对 BMW ASD 的反应】
+"For the average consumer, the advent of ASD goes largely unnoticed. With recent BMW models, however, consumers feel cheated by the synthetic engine sound. Numerous instructional videos featured online give a step-by-step on disabling ASD within BMW's vehicles, as well as articles that addressed the false-sounding synthetic noise."
+
+【参考文献线索（可用于进一步查证）】
+- ref 19: "BMW M5 with Active Sound Design". sgCarMart.com.
+- ref 20: "Experiencing Kia by Sound". www.kia.com.
+- ref 21: "Where the Music Comes From - Porsche USA".
+- ref 9: Schirmacher, Rolf (1 April 2002). "Active Design of Automotive Engine Sound". Audio Engineering Society.

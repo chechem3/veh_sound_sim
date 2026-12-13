@@ -1,0 +1,1061 @@
+# engine-sim 源码节选（行号取自克隆下来的文件，与 GitHub 页面一致）
+克隆地址: https://github.com/ange-yaghi/engine-sim
+commit: 85f7c3b959a908ed5232ede4f1a4ac7eafe6b630
+提交时间: 2023-01-22T12:44:02-05:00
+抽取时间: 2026-12-13 18:49:55 +0800
+
+## 附带资源的只读统计
+### 仓库自带的冲激响应 WAV（python 标准库 wave 读文件头）
+es/sound-library/archive/test_engine_14_eq_adjusted_16.wav | 单声道 | 16 位 | 44100 Hz | 9363 帧 | 212.3 ms
+es/sound-library/archive/test_engine_15_eq_adjusted_16.wav | 单声道 | 16 位 | 44100 Hz | 12924 帧 | 293.1 ms
+es/sound-library/archive/test_engine_16_eq_adjusted_16.wav | 单声道 | 16 位 | 44100 Hz | 22621 帧 | 512.9 ms
+es/sound-library/new/mild_exhaust.wav | 单声道 | 16 位 | 44100 Hz | 9647 帧 | 218.8 ms
+es/sound-library/new/mild_exhaust_reverb.wav | 单声道 | 16 位 | 44100 Hz | 42415 帧 | 961.8 ms
+es/sound-library/new/minimal_muffling_01.wav | 单声道 | 16 位 | 44100 Hz | 17555 帧 | 398.1 ms
+es/sound-library/new/minimal_muffling_02.wav | 单声道 | 16 位 | 44100 Hz | 17555 帧 | 398.1 ms
+es/sound-library/new/minimal_muffling_03.wav | 单声道 | 16 位 | 44100 Hz | 11736 帧 | 266.1 ms
+es/sound-library/sharp/sharp_01.wav | 单声道 | 16 位 | 44100 Hz | 11736 帧 | 266.1 ms
+es/sound-library/smooth/smooth_39.wav | 单声道 | 16 位 | 44100 Hz | 33705 帧 | 764.3 ms
+### 自带发动机脚本里设置的仿真频率（grep simulation_frequency）
+assets/engines/atg-video-1/01_honda_trx520.mr:26:        simulation_frequency: 40000
+assets/engines/atg-video-1/02_kohler_ch750.mr:33:        simulation_frequency: 30000
+assets/engines/atg-video-1/03_harley_davidson_shovelhead.mr:33:        simulation_frequency: 35000
+assets/engines/atg-video-1/04_hayabusa.mr:124:        simulation_frequency: 20000
+assets/engines/atg-video-1/05_honda_vtec.mr:147:        simulation_frequency: 20000
+assets/engines/atg-video-1/06_subaru_ej25.mr:132:        simulation_frequency: 20000
+assets/engines/atg-video-1/07_audi_i5.mr:144:        simulation_frequency: 17000
+assets/engines/atg-video-1/08_radial_5.mr:47:        simulation_frequency: 12000
+assets/engines/atg-video-2/01_subaru_ej25_eh.mr:147:        simulation_frequency: 20000
+assets/engines/atg-video-2/02_subaru_ej25_uh.mr:147:        simulation_frequency: 20000
+assets/engines/atg-video-2/03_2jz.mr:149:        simulation_frequency: 10000
+assets/engines/atg-video-2/07_gm_ls.mr:163:        simulation_frequency: 10000
+assets/engines/atg-video-2/08_ferrari_f136_v8.mr:160:        simulation_frequency: 10000
+assets/engines/atg-video-2/09_radial_9.mr:55:        simulation_frequency: 7500
+assets/engines/atg-video-2/10_lfa_v10.mr:153:        simulation_frequency: 6500
+assets/engines/atg-video-2/11_merlin_v12.mr:156:        simulation_frequency: 7000,
+assets/engines/atg-video-2/12_ferrari_412_t2.mr:175:        simulation_frequency: 5000
+### 自带发动机脚本数量
+27 个 .mr 文件
+### 几个滤波器类在 src/、include/ 里出现在哪些文件（grep -l；只出现在自己那一对文件里就是没人用）
+FeedbackCombFilter: src/feedback_comb_filter.cpp include/feedback_comb_filter.h 
+DelayFilter: src/piston_engine_simulator.cpp include/delay_filter.h include/piston_engine_simulator.h 
+JitterFilter: src/jitter_filter.cpp include/jitter_filter.h include/synthesizer.h 
+ConvolutionFilter: src/convolution_filter.cpp include/convolution_filter.h include/synthesizer.h 
+LevelingFilter: src/leveling_filter.cpp include/leveling_filter.h include/synthesizer.h 
+
+=== README.md:4-11 ===
+     4	# Engine Simulator has moved!
+     5	
+     6	To get the newest releases of the game, [click here](https://github.com/Engine-Simulator/engine-sim-community-edition).
+     7	---
+     8	
+     9	## What is this?
+    10	
+    11	This is a real-time internal combustion engine simulation **designed specifically to produce engine audio and simulate engine response characteristics.** It is NOT a scientific tool and cannot be expected to provide accurate figures for the purposes of engineering or engine tuning.
+
+=== README.md:36-47 ===
+    36	| X + Scroll | Convolution Level |
+    37	| C + Scroll | High frequency gain |
+    38	| V + Scroll | Low frequency noise |
+    39	| B + Scroll | High frequency noise |
+    40	| N + Scroll | Simulation frequency |
+    41	| M | Increase view layer |
+    42	| , | Decrease view layer |
+    43	| Enter | Reload engine script |
+    44	| Escape | Exit the program |
+    45	| Q, W, E, R | Change throttle position |
+    46	| Space + Scroll | Fine throttle adjustment |
+    47	| 1, 2, 3, 4, 5 | Simulation time warp |
+
+=== README.md:53-58 ===
+    53	## Why is the code so sloppy?
+    54	
+    55	I wrote this to demo in a [YouTube video](https://youtu.be/RKT-sKtR970), not as a real product. If you would like it to become a usable product please reach out to me or join my Discord (link can be found in the description of the aforementioned YouTube video). I use this codebase for my own purposes and so it might change frequently and without warning.
+    56	
+    57	## How do I build it? (Ignore this section if you're not a developer!)
+    58	**Note: this project currently only builds on Windows!**
+
+=== README.md:60-84 ===
+    60	### Step 1 - Clone the repository
+    61	```git clone --recurse-submodules https://github.com/ange-yaghi/engine-sim```
+    62	
+    63	### Step 2 - Install CMake
+    64	Install the latest version of CMake [here](https://cmake.org/) if it's not already installed.
+    65	
+    66	### Step 3 - Install Dependencies
+    67	You will need to install the following dependencies and CMake will need to be able to locate them (ie. they need to be listed on your PATH):
+    68	
+    69	    1. SDL2
+    70	    2. SDL2_image
+    71	    3. Boost (make sure to build the optional dependencies)
+    72	    4. Flex and Bison
+    73	
+    74	### Step 4 - Build and Run
+    75	From the root directory of the project, run the following commands:
+    76	
+    77	```
+    78	mkdir build
+    79	cd build
+    80	cmake ..
+    81	cmake --build .
+    82	```
+    83	
+    84	If these steps are successful, a Visual Studio solution will be generated in ```build```. You can open this project with Visual Studio and then run the ```engine-sim-app``` project. If you encounter an error telling you that you're missing DLLs, you will have to copy those DLLs to your EXE's directory.
+
+=== LICENSE:1-3 ===
+     1	Copyright 2022 AngeTheGreat (Ange Yaghi)
+     2	
+     3	Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+=== CMakeLists.txt:1-25 ===
+     1	cmake_minimum_required(VERSION 3.10)
+     2	
+     3	option(DTV "Enable video output" OFF)
+     4	option(PIRANHA_ENABLED "Enable scripting input" ON)
+     5	option(DISCORD_ENABLED "Enable Discord Rich Presence" ON)
+     6	
+     7	if (DTV)
+     8	    add_compile_definitions(ATG_ENGINE_SIM_VIDEO_CAPTURE)
+     9	endif (DTV)
+    10	
+    11	if (PIRANHA_ENABLED)
+    12	    add_compile_definitions(ATG_ENGINE_SIM_PIRANHA_ENABLED)
+    13	endif (PIRANHA_ENABLED)
+    14	
+    15	if (DISCORD_ENABLED)
+    16	    add_compile_definitions(ATG_ENGINE_SIM_DISCORD_ENABLED)
+    17	endif (DISCORD_ENABLED)
+    18	
+    19	# Enable group projects in folders
+    20	set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+    21	set_property(GLOBAL PROPERTY PREDEFINED_TARGETS_FOLDER "cmake")
+    22	
+    23	project(engine-sim)
+    24	
+    25	set(CMAKE_CXX_STANDARD 17)
+
+=== CMakeLists.txt:137-143 ===
+   137	target_link_libraries(engine-sim
+   138	    simple-2d-constraint-solver
+   139	    csv-io
+   140	    delta-basic)
+   141	
+   142	target_include_directories(engine-sim
+   143	    PUBLIC dependencies/submodules)
+
+=== .gitmodules:1-21 ===
+     1	[submodule "dependencies/submodules/delta-studio"]
+     2		path = dependencies/submodules/delta-studio
+     3		url = https://github.com/ange-yaghi/delta-studio
+     4	[submodule "dependencies/submodules/simple-2d-constraint-solver"]
+     5		path = dependencies/submodules/simple-2d-constraint-solver
+     6		url = https://github.com/ange-yaghi/simple-2d-constraint-solver
+     7	[submodule "dependencies/submodules/direct-to-video"]
+     8		path = dependencies/submodules/direct-to-video
+     9		url = https://github.com/ange-yaghi/direct-to-video
+    10	[submodule "dependencies/submodules/csv-io"]
+    11		path = dependencies/submodules/csv-io
+    12		url = https://github.com/ange-yaghi/csv-io
+    13	[submodule "dependencies/submodules/piranha"]
+    14		path = dependencies/submodules/piranha
+    15		url = https://github.com/ange-yaghi/piranha.git
+
+=== include/synthesizer.h:18-55 ===
+    18	class Synthesizer {
+    19	    public:
+    20	        struct AudioParameters {
+    21	            float volume = 1.0f;
+    22	            float convolution = 1.0f;
+    23	            float dF_F_mix = 0.01f;
+    24	            float inputSampleNoise = 0.5f;
+    25	            float inputSampleNoiseFrequencyCutoff = 10000.0f;
+    26	            float airNoise = 1.0f;
+    27	            float airNoiseFrequencyCutoff = 2000.0f;
+    28	            float levelerTarget = 30000.0f;
+    29	            float levelerMaxGain = 1.9f;
+    30	            float levelerMinGain = 0.00001f;
+    31	        };
+    32	
+    33	        struct Parameters {
+    34	            int inputChannelCount = 1;
+    35	            int inputBufferSize = 1024;
+    36	            int audioBufferSize = 44100;
+    37	            float inputSampleRate = 10000;
+    38	            float audioSampleRate = 44100;
+    39	            AudioParameters initialAudioParameters;
+    40	        };
+    41	
+    42	        struct InputChannel {
+    43	            RingBuffer<float> data;
+    44	            float *transferBuffer = nullptr;
+    45	            double lastInputSample = 0.0f;
+    46	        };
+    47	
+    48	        struct ProcessingFilters {
+    49	            ConvolutionFilter convolution;
+    50	            DerivativeFilter derivative;
+    51	            JitterFilter jitterFilter;
+    52	            ButterworthLowPassFilter<float> airNoiseLowPass;
+    53	            LowPassFilter inputDcFilter;
+    54	            ButterworthLowPassFilter<double> antialiasing;
+    55	        };
+
+=== src/synthesizer.cpp:37-105 ===
+    37	void Synthesizer::initialize(const Parameters &p) {
+    38	    m_inputChannelCount = p.inputChannelCount;
+    39	    m_inputBufferSize = p.inputBufferSize;
+    40	    m_inputWriteOffset = p.inputBufferSize;
+    41	    m_audioBufferSize = p.audioBufferSize;
+    42	    m_inputSampleRate = p.inputSampleRate;
+    43	    m_audioSampleRate = p.audioSampleRate;
+    44	    m_audioParameters = p.initialAudioParameters;
+    45	
+    46	    m_inputSamplesRead = 0;
+    47	
+    48	    m_inputWriteOffset = 0;
+    49	    m_processed = true;
+    50	
+    51	    m_audioBuffer.initialize(p.audioBufferSize);
+    52	    m_inputChannels = new InputChannel[p.inputChannelCount];
+    53	    for (int i = 0; i < p.inputChannelCount; ++i) {
+    54	        m_inputChannels[i].transferBuffer = new float[p.inputBufferSize];
+    55	        m_inputChannels[i].data.initialize(p.inputBufferSize);
+    56	    }
+    57	
+    58	    m_filters = new ProcessingFilters[p.inputChannelCount];
+    59	    for (int i = 0; i < p.inputChannelCount; ++i) {
+    60	        m_filters[i].airNoiseLowPass.setCutoffFrequency(
+    61	            m_audioParameters.airNoiseFrequencyCutoff, m_audioSampleRate);
+    62	
+    63	        m_filters[i].derivative.m_dt = 1 / m_audioSampleRate;
+    64	
+    65	        m_filters[i].inputDcFilter.setCutoffFrequency(10.0);
+    66	        m_filters[i].inputDcFilter.m_dt = 1 / m_audioSampleRate;
+    67	
+    68	        m_filters[i].jitterFilter.initialize(
+    69	            10,
+    70	            m_audioParameters.inputSampleNoiseFrequencyCutoff,
+    71	            m_audioSampleRate);
+    72	
+    73	        m_filters[i].antialiasing.setCutoffFrequency(1900.0f, m_audioSampleRate);
+    74	    }
+    75	
+    76	    m_levelingFilter.p_target = m_audioParameters.levelerTarget;
+    77	    m_levelingFilter.p_maxLevel = m_audioParameters.levelerMaxGain;
+    78	    m_levelingFilter.p_minLevel = m_audioParameters.levelerMinGain;
+    79	    m_antialiasing.setCutoffFrequency(m_audioSampleRate * 0.45f, m_audioSampleRate);
+    80	
+    81	    for (int i = 0; i < m_audioBufferSize; ++i) {
+    82	        m_audioBuffer.write(0);
+    83	    }
+    84	}
+    85	
+    86	void Synthesizer::initializeImpulseResponse(
+    87	    const int16_t *impulseResponse,
+    88	    unsigned int samples,
+    89	    float volume,
+    90	    int index)
+    91	{
+    92	    unsigned int clippedLength = 0;
+    93	    for (unsigned int i = 0; i < samples; ++i) {
+    94	        if (std::abs(impulseResponse[i]) > 100) {
+    95	            clippedLength = i + 1;
+    96	        }
+    97	    }
+    98	
+    99	    const unsigned int sampleCount = std::min(10000U, clippedLength);
+   100	    m_filters[index].convolution.initialize(sampleCount);
+   101	    for (unsigned int i = 0; i < sampleCount; ++i) {
+   102	        m_filters[index].convolution.getImpulseResponse()[i] =
+   103	            volume * impulseResponse[i] / INT16_MAX;
+   104	    }
+   105	}
+
+=== src/synthesizer.cpp:168-195 ===
+   168	void Synthesizer::writeInput(const double *data) {
+   169	    m_inputWriteOffset += (double)m_audioSampleRate / m_inputSampleRate;
+   170	    if (m_inputWriteOffset >= (double)m_inputBufferSize) {
+   171	        m_inputWriteOffset -= (double)m_inputBufferSize;
+   172	    }
+   173	
+   174	    for (int i = 0; i < m_inputChannelCount; ++i) {
+   175	        RingBuffer<float> &buffer = m_inputChannels[i].data;
+   176	        const double lastInputSample = m_inputChannels[i].lastInputSample;
+   177	        const size_t baseIndex = buffer.writeIndex();
+   178	        const double distance =
+   179	            inputDistance(m_inputWriteOffset, m_lastInputSampleOffset);
+   180	        double s =
+   181	            inputDistance(baseIndex, m_lastInputSampleOffset);
+   182	        for (; s <= distance; s += 1.0) {
+   183	            if (s >= m_inputBufferSize) s -= m_inputBufferSize;
+   184	
+   185	            const double f = s / distance;
+   186	            const double sample = lastInputSample * (1 - f) + data[i] * f;
+   187	
+   188	            buffer.write(m_filters[i].antialiasing.fast_f(static_cast<float>(sample)));
+   189	        }
+   190	
+   191	        m_inputChannels[i].lastInputSample = data[i];
+   192	    }
+   193	
+   194	    m_lastInputSampleOffset = m_inputWriteOffset;
+   195	}
+
+=== src/synthesizer.cpp:281-331 ===
+   281	int16_t Synthesizer::renderAudio(int inputSample) {
+   282	    const float airNoise = m_audioParameters.airNoise;
+   283	    const float dF_F_mix = m_audioParameters.dF_F_mix;
+   284	    const float convAmount = m_audioParameters.convolution;
+   285	
+   286	    float signal = 0;
+   287	    for (int i = 0; i < m_inputChannelCount; ++i) {
+   288	        const float r_0 = 2.0 * ((double)rand() / RAND_MAX) - 1.0;
+   289	
+   290	        const float jitteredSample =
+   291	            m_filters[i].jitterFilter.fast_f(m_inputChannels[i].transferBuffer[inputSample]);
+   292	
+   293	        const float f_in = jitteredSample;
+   294	        const float f_dc = m_filters[i].inputDcFilter.fast_f(f_in);
+   295	        const float f = f_in - f_dc;
+   296	        const float f_p = m_filters[i].derivative.f(f_in);
+   297	
+   298	        const float noise = 2.0 * ((double)rand() / RAND_MAX) - 1.0;
+   299	        const float r =
+   300	            m_filters->airNoiseLowPass.fast_f(noise);
+   301	        const float r_mixed =
+   302	            airNoise * r + (1 - airNoise);
+   303	
+   304	        float v_in =
+   305	            f_p * dF_F_mix
+   306	            + f * r_mixed * (1 - dF_F_mix);
+   307	        if (fpclassify(v_in) == FP_SUBNORMAL) {
+   308	            v_in = 0;
+   309	        }
+   310	
+   311	        const float v =
+   312	            convAmount * m_filters[i].convolution.f(v_in)
+   313	            + (1 - convAmount) * v_in;
+   314	
+   315	        signal += v;
+   316	    }
+   317	
+   318	    signal = m_antialiasing.fast_f(signal);
+   319	
+   320	    m_levelingFilter.p_target = m_audioParameters.levelerTarget;
+   321	    const float v_leveled = m_levelingFilter.f(signal) * m_audioParameters.volume;
+   322	    int r_int = std::lround(v_leveled);
+   323	    if (r_int > INT16_MAX) {
+   324	        r_int = INT16_MAX;
+   325	    }
+   326	    else if (r_int < INT16_MIN) {
+   327	        r_int = INT16_MIN;
+   328	    }
+   329	
+   330	    return static_cast<int16_t>(r_int);
+   331	}
+
+=== src/convolution_filter.cpp:37-52 ===
+    37	float ConvolutionFilter::f(float sample) {
+    38	    m_shiftRegister[m_shiftOffset] = sample;
+    39	
+    40	    float result = 0;
+    41	    for (int i = 0; i < m_sampleCount - m_shiftOffset; ++i) {
+    42	        result += m_impulseResponse[i] * m_shiftRegister[i + m_shiftOffset];
+    43	    }
+    44	
+    45	    for (int i = m_sampleCount - m_shiftOffset; i < m_sampleCount; ++i) {
+    46	        result += m_impulseResponse[i] * m_shiftRegister[i - (m_sampleCount - m_shiftOffset)];
+    47	    }
+    48	
+    49	    m_shiftOffset = (m_shiftOffset - 1 + m_sampleCount) % m_sampleCount;
+    50	
+    51	    return result;
+    52	}
+
+=== include/jitter_filter.h:22-47 ===
+    22	    __forceinline float fast_f(float sample, float jitterScale = 1.0f) {
+    23	        m_history[m_offset] = sample;
+    24	        ++m_offset;
+    25	
+    26	        if (m_offset >= m_maxJitter) {
+    27	            m_offset = 0;
+    28	        }
+    29	
+    30	        std::uniform_real_distribution<float> dist(
+    31	            0.0f,
+    32	            static_cast<float>(m_maxJitter - 1));
+    33	        
+    34	        const float s = m_noiseFilter.fast_f(dist(m_generator) * m_jitterScale * jitterScale);
+    35	        const float s_i_0 = clamp(std::floor(s), 0.0f, static_cast<float>(m_maxJitter - 1));
+    36	        const float s_i_1 = clamp(std::ceil(s), 0.0f, static_cast<float>(m_maxJitter - 1));
+    37	
+    38	        const float s_frac = (s - s_i_0);
+    39	
+    40	        const int i_0 = static_cast<int>(s_i_0) + m_offset;
+    41	        const int i_1 = static_cast<int>(s_i_1) + m_offset;
+    42	
+    43	        const float v0 = m_history[i_0 >= m_maxJitter ? i_0 - m_maxJitter : i_0];
+    44	        const float v1 = m_history[i_1 >= m_maxJitter ? i_1 - m_maxJitter : i_1];
+    45	
+    46	        return v1 * s_frac + v0 * (1 - s_frac);
+    47	    }
+
+=== src/leveling_filter.cpp:17-34 ===
+    17	float LevelingFilter::f(float sample) {
+    18	    m_peak = 0.999f * m_peak;
+    19	    if (std::abs(sample) > m_peak) {
+    20	        m_peak = std::abs(sample);
+    21	    }
+    22	
+    23	    if (m_peak == 0) return 0;
+    24	
+    25	    const float raw_attenuation = p_target / m_peak;
+    26	
+    27	    float attenuation = raw_attenuation;
+    28	    if (attenuation < p_minLevel) attenuation = p_minLevel;
+    29	    else if (attenuation > p_maxLevel) attenuation = p_maxLevel;
+    30	
+    31	    m_attenuation = 0.9 * m_attenuation + 0.1 * attenuation;
+    32	
+    33	    return sample * m_attenuation;
+    34	}
+
+=== src/derivative_filter.cpp:12-17 ===
+    12	float DerivativeFilter::f(float sample) {
+    13	    const float temp = m_previous;
+    14	    m_previous = sample;
+    15	
+    16	    return (sample - temp) / m_dt;
+    17	}
+
+=== include/feedback_comb_filter.h:1-25 ===
+     1	#ifndef ATG_ENGINE_SIM_FEEDBACK_COMB_FILTER_H
+     2	#define ATG_ENGINE_SIM_FEEDBACK_COMB_FILTER_H
+     3	
+     4	#include "filter.h"
+     5	
+     6	class FeedbackCombFilter : public Filter {
+     7	    public:
+     8	        FeedbackCombFilter();
+     9	        virtual ~FeedbackCombFilter();
+    10	
+    11	        void initialize(int M);
+    12	        virtual float f(float sample) override;
+    13	        virtual void destroy();
+    14	
+    15	        float a_M;
+    16	
+    17	    protected:
+    18	        float *m_y;
+    19	        int m_offset;
+    20	
+    21	    protected:
+    22	        int M;
+    23	};
+    24	
+    25	#endif /* ATG_ENGINE_SIM_FEEDBACK_COMB_FILTER_H */
+
+=== src/piston_engine_simulator.cpp:211-227 ===
+   211	    for (int i = 0; i < cylinderCount; ++i) {
+   212	        m_engine->getChamber(i)->m_system.initialize(
+   213	            units::pressure(1.0, units::atm),
+   214	            m_engine->getChamber(i)->getVolume(),
+   215	            units::celcius(25.0)
+   216	        );
+   217	
+   218	        Piston *piston = m_engine->getChamber(i)->getPiston();
+   219	        CylinderHead *head = m_engine->getChamber(i)->getCylinderHead();
+   220	        ExhaustSystem *exhaust = head->getExhaustSystem(piston->getCylinderIndex());
+   221	        const double exhaustLength =
+   222	            head->getHeaderPrimaryLength(piston->getCylinderIndex())
+   223	            + exhaust->getLength();
+   224	        const double speedOfSound = 343.0 * units::m / units::sec;
+   225	        const double delay = exhaustLength / speedOfSound;
+   226	        m_delayFilters[i].initialize(delay, 10000.0);
+   227	    }
+
+=== src/piston_engine_simulator.cpp:283-321 ===
+   283	void PistonEngineSimulator::simulateStep_() {
+   284	    const double timestep = getTimestep();
+   285	    IgnitionModule *im = m_engine->getIgnitionModule();
+   286	    im->update(timestep);
+   287	
+   288	    const int cylinderCount = m_engine->getCylinderCount();
+   289	    for (int i = 0; i < cylinderCount; ++i) {
+   290	        if (im->getIgnitionEvent(i)) {
+   291	            m_engine->getChamber(i)->ignite();
+   292	        }
+   293	
+   294	        m_engine->getChamber(i)->update(timestep);
+   295	    }
+   296	
+   297	    for (int i = 0; i < cylinderCount; ++i) {
+   298	        m_engine->getChamber(i)->resetLastTimestepExhaustFlow();
+   299	        m_engine->getChamber(i)->resetLastTimestepIntakeFlow();
+   300	    }
+   301	
+   302	    const int exhaustSystemCount = m_engine->getExhaustSystemCount();
+   303	    const int intakeCount = m_engine->getIntakeCount();
+   304	    const double fluidTimestep = timestep / m_fluidSimulationSteps;
+   305	    for (int i = 0; i < m_fluidSimulationSteps; ++i) {
+   306	        for (int j = 0; j < exhaustSystemCount; ++j) {
+   307	            m_engine->getExhaustSystem(j)->process(fluidTimestep);
+   308	        }
+   309	
+   310	        for (int j = 0; j < intakeCount; ++j) {
+   311	            m_engine->getIntake(j)->process(fluidTimestep);
+   312	            m_engine->getIntake(j)->m_flowRate += m_engine->getIntake(j)->m_flow;
+   313	        }
+   314	
+   315	        for (int j = 0; j < cylinderCount; ++j) {
+   316	            m_engine->getChamber(j)->flow(fluidTimestep);
+   317	        }
+   318	    }
+   319	
+   320	    im->resetIgnitionEvents();
+   321	}
+
+=== src/piston_engine_simulator.cpp:370-413 ===
+   370	void PistonEngineSimulator::writeToSynthesizer() {
+   371	    const int exhaustSystemCount = m_engine->getExhaustSystemCount();
+   372	    for (int i = 0; i < exhaustSystemCount; ++i) {
+   373	        m_exhaustFlowStagingBuffer[i] = 0;
+   374	    }
+   375	
+   376	    const double attenuation = std::min(std::abs(filteredEngineSpeed()), 40.0) / 40.0;
+   377	    const double attenuation_3 = attenuation * attenuation * attenuation;
+   378	
+   379	    static double lastValveLift[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+   380	
+   381	    const double timestep = getTimestep();
+   382	    const int cylinderCount = m_engine->getCylinderCount();
+   383	    for (int i = 0; i < cylinderCount; ++i) {
+   384	        Piston *piston = m_engine->getPiston(i);
+   385	        CylinderBank *bank = piston->getCylinderBank();
+   386	        CylinderHead *head = m_engine->getHead(bank->getIndex());
+   387	        ExhaustSystem *exhaust = head->getExhaustSystem(piston->getCylinderIndex());
+   388	        CombustionChamber *chamber = m_engine->getChamber(i);
+   389	
+   390	        const double exhaustLength =
+   391	            head->getHeaderPrimaryLength(piston->getCylinderIndex())
+   392	            + exhaust->getLength();
+   393	
+   394	        double exhaustFlow =
+   395	            attenuation_3 * 1600 * (
+   396	                1.0 * (chamber->m_exhaustRunnerAndPrimary.pressure() - units::pressure(1.0, units::atm))
+   397	                + 0.1 * chamber->m_exhaustRunnerAndPrimary.dynamicPressure(1.0, 0.0)
+   398	                + 0.1 * chamber->m_exhaustRunnerAndPrimary.dynamicPressure(-1.0, 0.0));
+   399	
+   400	        lastValveLift[i] = head->exhaustValveLift(piston->getCylinderIndex());
+   401	
+   402	        const double delayedExhaustPulse =
+   403	            m_delayFilters[i].fast_f(exhaustFlow);
+   404	
+   405	        ExhaustSystem *exhaustSystem = head->getExhaustSystem(piston->getCylinderIndex());
+   406	        m_exhaustFlowStagingBuffer[exhaustSystem->getIndex()] +=
+   407	            head->getSoundAttenuation(piston->getCylinderIndex())
+   408	            * (exhaustSystem->getAudioVolume() * delayedExhaustPulse / cylinderCount)
+   409	            * (1 / (exhaustLength * exhaustLength));
+   410	    }
+   411	
+   412	    synthesizer().writeInput(m_exhaustFlowStagingBuffer);
+   413	}
+
+=== src/simulator.cpp:28-43 ===
+    28	void Simulator::initialize(const Parameters &params) {
+    29	    if (params.systemType == SystemType::NsvOptimized) {
+    30	        atg_scs::OptimizedNsvRigidBodySystem *system =
+    31	            new atg_scs::OptimizedNsvRigidBodySystem;
+    32	        system->initialize(
+    33	            new atg_scs::GaussSeidelSleSolver);
+    34	        m_system = system;
+    35	    }
+    36	    else {
+    37	        atg_scs::GenericRigidBodySystem *system =
+    38	            new atg_scs::GenericRigidBodySystem;
+    39	        system->initialize(
+    40	            new atg_scs::GaussianEliminationSleSolver,
+    41	            new atg_scs::NsvOdeSolver);
+    42	        m_system = system;
+    43	    }
+
+=== src/simulator.cpp:64-93 ===
+    64	void Simulator::startFrame(double dt) {
+    65	    if (m_engine == nullptr) {
+    66	        m_steps = 0;
+    67	        return;
+    68	    }
+    69	
+    70	    m_simulationStart = std::chrono::steady_clock::now();
+    71	    m_currentIteration = 0;
+    72	    m_synthesizer.setInputSampleRate(m_simulationFrequency * m_simulationSpeed);
+    73	
+    74	    const double timestep = getTimestep();
+    75	    m_steps = (int)std::round((dt * m_simulationSpeed) / timestep);
+    76	
+    77	    const double targetLatency = getSynthesizerInputLatencyTarget();
+    78	    if (m_synthesizer.getLatency() < targetLatency) {
+    79	        m_steps = static_cast<int>((m_steps + 1) * 1.1);
+    80	    }
+    81	    else if (m_synthesizer.getLatency() > targetLatency) {
+    82	        m_steps = static_cast<int>((m_steps - 1) * 0.9);
+    83	        if (m_steps < 0) {
+    84	            m_steps = 0;
+    85	        }
+    86	    }
+    87	
+    88	    if (m_steps > 0) {
+    89	        for (int i = 0; i < m_engine->getIntakeCount(); ++i) {
+    90	            m_engine->getIntake(i)->m_flowRate = 0;
+    91	        }
+    92	    }
+    93	}
+
+=== src/simulator.cpp:204-212 ===
+   204	void Simulator::initializeSynthesizer() {
+   205	    Synthesizer::Parameters synthParams;
+   206	    synthParams.audioBufferSize = 44100;
+   207	    synthParams.audioSampleRate = 44100;
+   208	    synthParams.inputBufferSize = 44100;
+   209	    synthParams.inputChannelCount = m_engine->getExhaustSystemCount();
+   210	    synthParams.inputSampleRate = static_cast<float>(getSimulationFrequency());
+   211	    m_synthesizer.initialize(synthParams);
+   212	}
+
+=== src/engine.cpp:39-42 ===
+    39	    m_initialSimulationFrequency = 10000.0;
+    40	    m_initialHighFrequencyGain = 0.01;
+    41	    m_initialJitter = 0.5;
+    42	    m_initialNoise = 1.0;
+
+=== src/engine.cpp:386-396 ===
+   386	Simulator *Engine::createSimulator(Vehicle *vehicle, Transmission *transmission) {
+   387	    PistonEngineSimulator *simulator = new PistonEngineSimulator;
+   388	    Simulator::Parameters simulatorParams;
+   389	    simulatorParams.systemType = Simulator::SystemType::NsvOptimized;
+   390	    simulator->initialize(simulatorParams);
+   391	
+   392	    simulator->loadSimulation(this, vehicle, transmission);
+   393	    simulator->setFluidSimulationSteps(8);
+   394	
+   395	    return static_cast<Simulator *>(simulator);
+   396	}
+
+=== src/combustion_chamber.cpp:169-224 ===
+   169	void CombustionChamber::ignite() {
+   170	    if (!m_lit) {
+   171	        if (m_system.mix().p_fuel == 0) return;
+   172	
+   173	        const double afr = m_system.mix().p_o2 / m_system.mix().p_fuel;
+   174	        const double equivalenceRatio = afr / m_fuel->getMolecularAfr();
+   175	        if (equivalenceRatio < 0.5) return;
+   176	        else if (equivalenceRatio > 1.9) return;
+   177	
+   178	        const double idealInert = m_system.mix().p_o2 / 0.7;
+   179	        const double dilution = (m_system.mix().p_inert / idealInert) - 1;
+   180	
+   181	        m_flameEvent.lastVolume = getVolume();
+   182	        m_flameEvent.travel_x = 0;
+   183	        m_flameEvent.travel_y = 0;
+   184	        m_flameEvent.lit_n = 0;
+   185	        m_flameEvent.total_n = m_system.n();
+   186	        m_flameEvent.percentageLit = 0;
+   187	        m_flameEvent.globalMix = m_system.mix();
+   188	        m_lit = true;
+   189	        m_litLastFrame = true;
+   190	
+   191	        const double randomness =
+   192	            m_fuel->getBurningEfficiencyRandomness();
+   193	        const double lowEfficiencyAttenuation =
+   194	            m_fuel->getLowEfficiencyAttenuation();
+   195	        const double maxBurningEfficiency =
+   196	            m_fuel->getMaxBurningEfficiency();
+   197	        const double maxTurbulenceEffect =
+   198	            m_fuel->getMaxTurbulenceEffect();
+   199	        const double maxDilutionEffect =
+   200	            m_fuel->getMaxDilutionEffect();
+   201	
+   202	        const double turbulence =
+   203	            m_meanPistonSpeedToTurbulence->sampleTriangle(
+   204	                calculateMeanPistonSpeed());
+   205	        const double mixingFactor =
+   206	            1.0 - (
+   207	                clamp(turbulence / maxTurbulenceEffect)
+   208	                * clamp(1 - dilution / maxDilutionEffect));
+   209	        const double rand_s =
+   210	            lowEfficiencyAttenuation
+   211	            * ((1 - randomness) + randomness * ((double)rand() / RAND_MAX));
+   212	        const double efficiencyAttenuation =
+   213	            (mixingFactor * rand_s + (1 - mixingFactor));
+   214	        m_flameEvent.efficiency =
+   215	            efficiencyAttenuation * maxBurningEfficiency;
+   216	        m_flameEvent.flameSpeed = m_fuel->flameSpeed(
+   217	            turbulence,
+   218	            afr,
+   219	            m_system.temperature(),
+   220	            m_system.pressure(),
+   221	            calculateFiringPressure(),
+   222	            units::pressure(160, units::psi));
+   223	    }
+   224	}
+
+=== src/combustion_chamber.cpp:235-355 ===
+   235	void CombustionChamber::flow(double dt) {
+   236	    if (m_system.temperature() > m_peakTemperature) {
+   237	        m_peakTemperature = m_system.temperature();
+   238	    }
+   239	
+   240	    const double volume = getVolume();
+   241	    const double cylinderHeight = volume / m_cylinderCrossSectionSurfaceArea;
+   242	    const double cylinderSurfaceArea =
+   243	        cylinderHeight * constants::pi * m_head->getCylinderBank()->getBore()
+   244	        + m_cylinderCrossSectionSurfaceArea * 2;
+   245	
+   246	    const double dT = units::celcius(90.0) - m_system.temperature();
+   247	
+   248	    m_system.changeEnergy(dT * cylinderSurfaceArea * 100 * dt);
+   249	    m_system.flow(m_piston->getBlowbyK(), dt, m_crankcasePressure, units::celcius(25.0));
+   250	
+   251	    Intake *intake = m_head->getIntake(m_piston->getCylinderIndex());
+   252	    ExhaustSystem *exhaust = m_head->getExhaustSystem(m_piston->getCylinderIndex());
+   253	
+   254	    const double start_n = m_system.n();
+   255	
+   256	    GasSystem::FlowParameters flowParams;
+   257	    flowParams.dt = dt;
+   258	
+   259	    flowParams.k_flow = m_manifoldToRunnerFlowRate;
+   260	    flowParams.crossSectionArea_0 = intake->getPlenumCrossSectionArea();
+   261	    flowParams.crossSectionArea_1 = m_head->getIntakeRunnerCrossSectionArea();
+   262	    flowParams.direction_x = 1.0;
+   263	    flowParams.direction_y = 0.0;
+   264	    flowParams.system_0 = &intake->m_system;
+   265	    flowParams.system_1 = &m_intakeRunnerAndManifold;
+   266	    GasSystem::flow(flowParams);
+   267	
+   268	    m_intakeRunnerAndManifold.dissipateExcessVelocity();
+   269	
+   270	    flowParams.k_flow = m_intakeFlowRate;
+   271	    flowParams.crossSectionArea_0 = m_head->getIntakeRunnerCrossSectionArea();
+   272	    flowParams.crossSectionArea_1 = volume / cylinderHeight;
+   273	    flowParams.direction_x = 1.0;
+   274	    flowParams.direction_y = 0.0;
+   275	    flowParams.system_0 = &m_intakeRunnerAndManifold;
+   276	    flowParams.system_1 = &m_system;
+   277	    const double intakeFlow = GasSystem::flow(flowParams);
+   278	
+   279	    m_intakeRunnerAndManifold.dissipateExcessVelocity();
+   280	    m_system.dissipateExcessVelocity();
+   281	
+   282	    flowParams.k_flow = m_exhaustFlowRate;
+   283	    flowParams.crossSectionArea_0 = volume / cylinderHeight;
+   284	    flowParams.crossSectionArea_1 = m_head->getExhaustRunnerCrossSectionArea();
+   285	    flowParams.direction_x = 1.0;
+   286	    flowParams.direction_y = 0.0;
+   287	    flowParams.system_0 = &m_system;
+   288	    flowParams.system_1 = &m_exhaustRunnerAndPrimary;
+   289	    const double exhaustFlow = GasSystem::flow(flowParams);
+   290	
+   291	    m_system.dissipateExcessVelocity();
+   292	    m_exhaustRunnerAndPrimary.dissipateExcessVelocity();
+   293	
+   294	    flowParams.k_flow = m_primaryToCollectorFlowRate;
+   295	    flowParams.crossSectionArea_0 = m_head->getExhaustRunnerCrossSectionArea();
+   296	    flowParams.crossSectionArea_1 = exhaust->getCollectorCrossSectionArea();
+   297	    flowParams.direction_x = 1.0;
+   298	    flowParams.direction_y = 0.0;
+   299	    flowParams.system_0 = &m_exhaustRunnerAndPrimary;
+   300	    flowParams.system_1 = exhaust->getSystem();
+   301	    GasSystem::flow(flowParams);
+   302	
+   303	    m_intakeRunnerAndManifold.updateVelocity(dt, intake->getVelocityDecay());
+   304	    m_system.updateVelocity(dt, 0.5);
+   305	    m_exhaustRunnerAndPrimary.updateVelocity(dt, exhaust->getVelocityDecay());
+   306	
+   307	    if (std::abs(intakeFlow) > 1E-9 && m_lit) {
+   308	        m_lit = false;
+   309	    }
+   310	
+   311	    m_exhaustFlow = exhaustFlow;
+   312	    m_lastTimestepTotalExhaustFlow += exhaustFlow;
+   313	    m_lastTimestepTotalIntakeFlow += intakeFlow;
+   314	
+   315	    if (m_lit) {
+   316	        CylinderBank *bank = m_head->getCylinderBank();
+   317	        const double totalTravel_x = bank->getBore() / 2;
+   318	        const double totalTravel_y = volume / bank->boreSurfaceArea();
+   319	        const double expansion = volume / m_flameEvent.lastVolume;
+   320	        const double lastTravel_x = m_flameEvent.travel_x;
+   321	        const double lastTravel_y = m_flameEvent.travel_y * expansion;
+   322	        const double flameSpeed = m_flameEvent.flameSpeed;
+   323	
+   324	        m_flameEvent.travel_x =
+   325	            std::fmin(lastTravel_x + dt * flameSpeed, totalTravel_x);
+   326	        m_flameEvent.travel_y =
+   327	            std::fmin(lastTravel_y + dt * flameSpeed, totalTravel_y);
+   328	
+   329	        if (lastTravel_x < m_flameEvent.travel_x || lastTravel_y < m_flameEvent.travel_y) {
+   330	            const double burnedVolume =
+   331	                m_flameEvent.travel_x * m_flameEvent.travel_x
+   332	                * constants::pi * m_flameEvent.travel_y;
+   333	            const double prevBurnedVolume =
+   334	                lastTravel_x * lastTravel_x * constants::pi * lastTravel_y;
+   335	            const double litVolume = burnedVolume - prevBurnedVolume;
+   336	            const double n = (litVolume / volume) * m_system.n();
+   337	
+   338	            const double fuelBurned =
+   339	                m_system.react(n * m_flameEvent.efficiency, m_flameEvent.globalMix);
+   340	            const double massFuelBurned = fuelBurned * m_fuel->getMolecularMass();
+   341	            m_system.changeEnergy(
+   342	                massFuelBurned * m_fuel->getEnergyDensity());
+   343	
+   344	            m_flameEvent.lit_n += n;
+   345	            m_flameEvent.percentageLit += litVolume / volume;
+   346	
+   347	            m_nBurntFuel += massFuelBurned;
+   348	        }
+   349	        else {
+   350	            m_lit = false;
+   351	        }
+   352	
+   353	        m_flameEvent.lastVolume = volume;
+   354	    }
+   355	}
+
+=== include/gas_system.h:10-33 ===
+    10	class GasSystem {
+    11	    public:
+    12	        struct Mix {
+    13	            double p_fuel = 0.0;
+    14	            double p_inert = 1.0;
+    15	            double p_o2 = 0.0;
+    16	        };
+    17	
+    18	        struct State {
+    19	            double n_mol = 0.0;
+    20	            double E_k = 0.0;
+    21	            double V = 0.0;
+    22	            double momentum[2] = { 0.0, 0.0 };
+    23	
+    24	            Mix mix;
+    25	        };
+    26	
+    27	        struct FlowParameters {
+    28	            double k_flow;
+    29	            double dt;
+    30	            double direction_x, direction_y;
+    31	            double crossSectionArea_0, crossSectionArea_1;
+    32	            GasSystem *system_0, *system_1;
+    33	        };
+
+=== include/gas_system.h:109-120 ===
+   109	    protected:
+   110	        State m_state;
+   111	
+   112	        int m_degreesOfFreedom = 5;
+   113	
+   114	        double m_chokedFlowLimit = 0;
+   115	        double m_chokedFlowFactorCached = 0;
+   116	
+   117	        double m_width = 0.0;
+   118	        double m_height = 0.0;
+   119	        double m_dx = 0.0;
+   120	        double m_dy = 0.0;
+
+=== src/exhaust_system.cpp:22-54 ===
+    22	void ExhaustSystem::initialize(const Parameters &params) {
+    23	    const double systemWidth = std::sqrt(params.collectorCrossSectionArea);
+    24	    const double volume = params.collectorCrossSectionArea * params.length;
+    25	    const double systemLength = params.length;
+    26	    m_system.initialize(
+    27	            units::pressure(1.0, units::atm),
+    28	            volume,
+    29	            units::celcius(25.0));
+    30	    m_system.setGeometry(
+    31	        systemLength,
+    32	        systemWidth,
+    33	        1.0,
+    34	        0.0);
+    35	
+    36	    m_atmosphere.initialize(
+    37	        units::pressure(1.0, units::atm),
+    38	        units::volume(1000.0, units::m3),
+    39	        units::celcius(25.0));
+    40	    m_atmosphere.setGeometry(
+    41	        units::distance(10.0, units::m),
+    42	        units::distance(10.0, units::m),
+    43	        1.0,
+    44	        0.0);
+    45	
+    46	    m_primaryFlowRate = params.primaryFlowRate;
+    47	    m_audioVolume = params.audioVolume;
+    48	    m_outletFlowRate = params.outletFlowRate;
+    49	    m_collectorCrossSectionArea = params.collectorCrossSectionArea;
+    50	    m_velocityDecay = params.velocityDecay;
+    51	    m_impulseResponse = params.impulseResponse;
+    52	    m_length = params.length;
+    53	    m_primaryTubeLength = params.primaryTubeLength;
+    54	}
+
+=== src/exhaust_system.cpp:60-81 ===
+    60	void ExhaustSystem::process(double dt) {
+    61	    GasSystem::Mix airMix;
+    62	    airMix.p_fuel = 0;
+    63	    airMix.p_inert = 1.0;
+    64	    airMix.p_o2 = 0.0;
+    65	
+    66	    m_atmosphere.reset(units::pressure(1.0, units::atm), units::celcius(25.0), airMix);
+    67	    GasSystem::FlowParameters flowParams;
+    68	    flowParams.crossSectionArea_0 = m_collectorCrossSectionArea;
+    69	    flowParams.crossSectionArea_1 = units::area(10, units::m2);
+    70	    flowParams.direction_x = 1.0;
+    71	    flowParams.direction_y = 0.0;
+    72	    flowParams.dt = dt;
+    73	    flowParams.system_0 = &m_atmosphere;
+    74	    flowParams.system_1 = &m_system;
+    75	    flowParams.k_flow = m_outletFlowRate;
+    76	
+    77	    m_flow = m_system.flow(flowParams);
+    78	
+    79	    m_system.dissipateExcessVelocity();
+    80	    m_system.updateVelocity(dt, m_velocityDecay);
+    81	}
+
+=== es/sound-library/impulse_responses.mr:1-26 ===
+     1	private import "engine_sim.mr"
+     2	
+     3	public node impulse_response_library {
+     4	    output default_0: impulse_response(filename: "smooth/smooth_39.wav", volume: 0.001);
+     5	
+     6	    output real_engine_0:
+     7	        impulse_response(filename: "archive/test_engine_14_eq_adjusted_16.wav", volume: 0.001);
+     8	    output real_engine_1:
+     9	        impulse_response(filename: "archive/test_engine_15_eq_adjusted_16.wav", volume: 0.001);
+    10	    output real_engine_2:
+    11	        impulse_response(filename: "archive/test_engine_16_eq_adjusted_16.wav", volume: 0.001);
+    12	
+    13	    output sharp_0:
+    14	        impulse_response(filename: "sharp/sharp_01.wav", volume: 0.001);
+    15	
+    16	    output mild_exhaust_0:
+    17	        impulse_response(filename: "new/mild_exhaust.wav", volume: 0.01);
+    18	    output mild_exhaust_0_reverb:
+    19	        impulse_response(filename: "new/mild_exhaust_reverb.wav", volume: 0.01);
+    20	    output minimal_muffling_01:
+    21	        impulse_response(filename: "new/minimal_muffling_01.wav", volume: 0.01);
+    22	    output minimal_muffling_02:
+    23	        impulse_response(filename: "new/minimal_muffling_02.wav", volume: 0.01);
+    24	    output minimal_muffling_03:
+    25	        impulse_response(filename: "new/minimal_muffling_03.wav", volume: 0.01);
+    26	}
+
+=== es/objects/objects.mr:108-135 ===
+   108	    input fuel: params.fuel;
+   109	    input throttle_gamma: 1.0;
+   110	    input throttle:
+   111	        direct_throttle_linkage(gamma: throttle_gamma);
+   112	
+   113	    input simulation_frequency: 10000;
+   114	    input hf_gain: 0.01;
+   115	    input jitter: 0.5;
+   116	    input noise: 1.0;
+   117	
+   118	    alias output __out [_engine]:
+   119	        _engine(
+   120	            name: name,
+   121	
+   122	            redline: redline,
+   123	            starter_speed: starter_speed,
+   124	            starter_torque: starter_torque,
+   125	            dyno_min_speed: dyno_min_speed,
+   126	            dyno_max_speed: dyno_max_speed,
+   127	            dyno_hold_step: dyno_hold_step,
+   128	
+   129	            fuel: fuel,
+   130	            throttle: throttle,
+   131	
+   132	            simulation_frequency: simulation_frequency,
+   133	            hf_gain: hf_gain,
+   134	            jitter: jitter,
+   135	            noise: noise
+
+=== assets/engines/bmw/M52B28.mr:236-251 ===
+   236	        carburetor_cfm: 500.0,
+   237	        idle_flow_rate_cfm: 0.1,
+   238	        idle_throttle_plate_position: 0.994
+   239	    )
+   240	
+   241	    exhaust_system_parameters es_params(
+   242	        outlet_flow_rate: k_carb(1000.0),
+   243	        primary_tube_length: 20.0 * units.inch,
+   244	        primary_flow_rate: k_carb(200.0),
+   245	        velocity_decay: 1.0, //0.5
+   246	        volume: 50.0 * units.L
+   247	    )
+   248	
+   249	    exhaust_system exhaust0(es_params, audio_volume: 0.5, impulse_response: ir_lib.default_0)
+   250	    exhaust_system exhaust1(es_params, audio_volume: 1.0, impulse_response: ir_lib.default_0)
+   251	 
+
+=== src/engine_sim_application.cpp:169-184 ===
+   169	    m_audioBuffer.initialize(44100, 44100);
+   170	    m_audioBuffer.m_writePointer = (int)(44100 * 0.1);
+   171	
+   172	    ysAudioParameters params;
+   173	    params.m_bitsPerSample = 16;
+   174	    params.m_channelCount = 1;
+   175	    params.m_sampleRate = 44100;
+   176	    m_outputAudioBuffer =
+   177	        m_engine.GetAudioDevice()->CreateBuffer(&params, 44100);
+   178	
+   179	    m_audioSource = m_engine.GetAudioDevice()->CreateSource(m_outputAudioBuffer);
+   180	    m_audioSource->SetMode((m_simulator->getEngine() != nullptr)
+   181	        ? ysAudioSource::Mode::Loop
+   182	        : ysAudioSource::Mode::Stop);
+   183	    m_audioSource->SetPan(0.0f);
+   184	    m_audioSource->SetVolume(1.0f);
+
+=== src/engine_sim_application.cpp:234-245 ===
+   234	    const double avgFramerate = clamp(m_engine.GetAverageFramerate(), 30.0f, 1000.0f);
+   235	    m_simulator->startFrame(1 / avgFramerate);
+   236	
+   237	    auto proc_t0 = std::chrono::steady_clock::now();
+   238	    const int iterationCount = m_simulator->getFrameIterationCount();
+   239	    while (m_simulator->simulateStep()) {
+   240	        m_oscCluster->sample();
+   241	    }
+   242	
+   243	    auto proc_t1 = std::chrono::steady_clock::now();
+   244	
+   245	    m_simulator->endFrame();
+
+=== src/engine_sim_application.cpp:482-509 ===
+   482	    m_simulator->setSimulationFrequency(engine->getSimulationFrequency());
+   483	
+   484	    Synthesizer::AudioParameters audioParams = m_simulator->synthesizer().getAudioParameters();
+   485	    audioParams.inputSampleNoise = static_cast<float>(engine->getInitialJitter());
+   486	    audioParams.airNoise = static_cast<float>(engine->getInitialNoise());
+   487	    audioParams.dF_F_mix = static_cast<float>(engine->getInitialHighFrequencyGain());
+   488	    m_simulator->synthesizer().setAudioParameters(audioParams);
+   489	
+   490	    for (int i = 0; i < engine->getExhaustSystemCount(); ++i) {
+   491	        ImpulseResponse *response = engine->getExhaustSystem(i)->getImpulseResponse();
+   492	
+   493	        ysWindowsAudioWaveFile waveFile;
+   494	        waveFile.OpenFile(response->getFilename().c_str());
+   495	        waveFile.InitializeInternalBuffer(waveFile.GetSampleCount());
+   496	        waveFile.FillBuffer(0);
+   497	        waveFile.CloseFile();
+   498	
+   499	        m_simulator->synthesizer().initializeImpulseResponse(
+   500	            reinterpret_cast<const int16_t *>(waveFile.GetBuffer()),
+   501	            waveFile.GetSampleCount(),
+   502	            response->getVolume(),
+   503	            i
+   504	        );
+   505	
+   506	        waveFile.DestroyInternalBuffer();
+   507	    }
+   508	
+   509	    m_simulator->startAudioRenderingThread();
+

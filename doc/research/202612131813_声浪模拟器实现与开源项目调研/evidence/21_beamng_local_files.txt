@@ -1,0 +1,144 @@
+# 本机已装游戏 BeamNG.drive 里与轮胎/滑胎声相关的明文数据（原文摘录，只读学习用途）
+# 安装: E:\SteamLibrary\steamapps\common\BeamNG.drive（Steam appid 284160，buildid 26758896，2026-12-13 记录）
+# 版权说明: 游戏数据与音频归 BeamNG GmbH 所有；这里只摘录结构与参数供实现方式调研，不可复制素材。
+# 音频资产（zip 内路径与字节数，来自 unzip -l）:
+#   content/art_sound.zip: art/sound/skid_asphalt.ogg(59KB) skid_gravel.ogg~skid_gravel4.ogg(78~110KB) tire_burst.ogg(78KB)，共 221 项 401MB
+#   content/audio.zip: art/sound/groundmodels/asphalt_roll.ogg(360KB) asphalt_skid.ogg(90KB)，共 853 项 82MB
+
+=== NOTE_FOR_MODDERS.md —— 游戏目录只读、改东西放用户文件夹（对“借鉴”的官方口径） | 9-14 行 ===
+    9	## 1. Never edit the game folder
+   11	- This folder is for reading only. Never change, add or delete files here: game updates overwrite them and your work is lost.
+   12	- Develop your mod in `mods/unpacked/<modname>/` inside your **user folder** (Launcher > Manage User Folder), then pack it into a `.zip` to release it.
+   13	- Your mod must work just by dropping the zip into `mods/`, with no extra steps.
+
+=== lua/vehicle/sounds.lua —— 路面类型表（注释） | 17-35 行 ===
+   17	-- 10 : asphalt
+   18	-- 11 : asphalt wet
+   19	-- 11 : asphalt slippery
+   20	-- 13 : rock
+   21	-- 14 : dirt dusty
+   22	-- 15 : dirt
+   23	-- 16 : sand
+   24	-- 17 : sandy road
+   25	-- 18 : mud
+   26	-- 19 : gravel
+   27	-- 20 : grass
+   28	-- 21 : ice
+   29	-- 22 : snow
+   30	-- 29 : rumble strip
+   31	-- 30 : cobble stone
+   32	-- 31 : foliage_thin
+   34	--impact sounds emitted when nodes of a certain material impact something
+   35	local impactGenericEvent = "event:>Destruction>Vehicle>vehicle_part_impact"
+
+=== sounds.lua —— 每轮初始化：slip、sideSlip、胎压(音高)的定义 | 395-413 行 ===
+  395	    local rigidRollColor = 0 -- unused
+  396	    local rigidSkidVolume = 0
+  397	    local rigidSkidPitch = 0
+  398	    local rigidSkidSlip = 0 -- colorRTPC
+  400	    local looseSurfaceType = 0 -- textureRTPC - dirt=0.025, dirtDusty=0.075 grass=0.125, gravel=0.175, mud=0.225, rock=0.275, sand=0.325, snow=0.375
+  401	    local looseRollVolume = 0
+  402	    local looseRollPitch = 0
+  403	    local looseRollDepth = 0
+  404	    local looseSkidVolume = 0
+  405	    local looseSkidPitch = 0
+  406	    local looseSkidDepth = 0
+  408	    --shared calculations for most surfaces
+  409	    local absWheelSpeed = abs(wd.angularVelocity * wd.radius)
+  410	    local slip = wd.lastSlip * min(wd.downForce * 0.1, 1)
+  411	    local sideSlip = abs(wd.lastSideSlip)
+  412	    local tirePressure = sqrt(wd.downForce * 0.00002) --replacing tirePatchPressure so the tireGoem from tirePatchPressure can become a static RTPC. Was using a linear range of 0 - 30,000
+  413	    -- local vehicleWheelSpeedDiff = sign(absWheelSpeed - groundSpeed) * wd.lastSlip * 0.7
+
+=== sounds.lua —— 沥青：rigid 滑胎音量/音高/color 的公式 | 460-468 行 ===
+  460	      -- rigidRollVolume = min(10, absWheelSpeed * 0.015) * asphaltContactSmooth
+  461	      rigidRollVolume = min(1, max(abs(absWheelSpeed - slip), sideSlip) * 0.015) * asphaltContactSmooth
+  462	      rigidRollPitch = tirePressure
+  463	      rigidSkidVolume = slip * wheelSound.tirePropertiesSlip * 0.015 * asphaltContactSmooth
+  464	      -- rigidSkidVolume = slip * wheelSound.tirePropertiesSlip * asphaltContactSmooth
+  465	      -- rigidSkidVolume = sideSlip * wheelSound.tirePropertiesSlip * asphaltContactSmooth * 0.0125
+  466	      rigidSkidPitch = tirePressure
+  467	      rigidSkidSlip = vehicleWheelSpeedDiffSlip * wheelSound.tirePropertiesSlip
+
+=== sounds.lua —— 湿沥青 | 496-502 行 ===
+  496	      -- rigidRollVolume = min(10, absWheelSpeed * 0.015) * asphaltwetContactSmooth
+  497	      rigidRollVolume = min(1, max(abs(absWheelSpeed - slip), sideSlip) * 0.015) * asphaltwetContactSmooth
+  498	      rigidRollPitch = tirePressure
+  499	      rigidSkidVolume = slip * wheelSound.tirePropertiesSlip * 0.025 * asphaltwetContactSmooth
+  500	      rigidSkidPitch = tirePressure
+  501	      rigidSkidSlip = vehicleWheelSpeedDiffSlip * wheelSound.tirePropertiesSlip
+  502	    -- if rigidSkidVolume > 0.01 then print (string.format(" ASPHALT WET SKID / rigidSkidVolume %.2f / rigidSkidPitch %.2f / rigidSkidColor(+0.5) %.2f", rigidSkidVolume, rigidSkidPitch, rigidSkidColor + 0.5).." "..wd.name); end
+
+=== sounds.lua —— 鹅卵石 | 510-516 行 ===
+  510	      -- rigidRollVolume = min(1, max(absWheelSpeed, min(slip, groundSpeed)) * 0.025) * (randomGauss3() * 0.33 + 0.5) * cobbleStoneContactSmooth
+  511	      rigidRollVolume = min(1, max(abs(absWheelSpeed - slip), sideSlip) * 0.02) * cobbleStoneContactSmooth
+  512	      rigidRollPitch = tirePressure
+  513	      rigidSkidVolume = slip * wheelSound.tirePropertiesSlip * 0.025 * cobbleStoneContactSmooth
+  514	      rigidSkidPitch = tirePressure
+  515	      rigidSkidSlip = vehicleWheelSpeedDiffSlip * wheelSound.tirePropertiesSlip
+  516	    -- this should really do slip + sideSlip and keep the roll playing, and then slip on its own to mute the roll (for wheelspin)
+
+=== sounds.lua —— 冰面 | 533-539 行 ===
+  533	      -- rigidRollVolume = min(1, absWheelSpeed * 0.015) * iceContactSmooth
+  534	      rigidRollVolume = min(1, max(abs(absWheelSpeed - slip), sideSlip) * 0.015) * iceContactSmooth
+  535	      rigidRollPitch = tirePressure
+  536	      rigidSkidVolume = slip * wheelSound.tirePropertiesSlip * 0.025 * iceContactSmooth
+  537	      rigidSkidPitch = tirePressure
+  538	      rigidSkidSlip = vehicleWheelSpeedDiffSlip * wheelSound.tirePropertiesSlip
+  539	    -- if rigidSkidVolume > 0.01 then print (string.format(" ICE SKID / rigidSkidVolume %.2f / rigidSkidPitch %.2f / rigidSkidSlip(+0.5) %.2f", rigidSkidVolume, rigidSkidPitch, rigidSkidSlip + 0.5).." "..wd.name); end
+
+=== sounds.lua —— 松软泥土：loose 三参数（音量/音高/深度） | 593-612 行 ===
+  593	    -- LOOSE dirt
+  594	    local dirtContactSmooth = wheelSound.dirtContactSmoother:getUncapped(boolToNum[mat == 15 and isRubberTire], dt)
+  595	    if dirtContactSmooth > maxContact then
+  596	      -- if wd.name == "RL" and wd.contactDepth > 0 then print (string.format("  DIRT depth=%.2f", wd.contactDepth).." "..wd.name);end
+  597	      maxContact = dirtContactSmooth
+  598	      looseSurfaceType = 0.025
+  599	      looseRollVolume = min(1, absWheelSpeed * 0.015) * dirtContactSmooth
+  600	      looseRollPitch = tirePressure
+  601	      looseRollDepth = wd.contactDepth + 0.1
+  602	      looseSkidVolume = slip * wheelSound.tirePropertiesSlip * 0.030 * dirtContactSmooth
+  603	      looseSkidPitch = tirePressure
+  604	      looseSkidDepth = wd.contactDepth
+  605	      -- if looseRollVolume > 0.001 then print (string.format("  DIRT ROLL Vol=%.2f : Pitch=%.2f : Depth=%.2f : Texture=%.2f", looseRollVolume, looseRollPitch, looseRollDepth, looseSurfaceType).." "..wd.name); end
+  606	      -- if looseSkidVolume > 0.001 then print (string.format("  DIRT SKID Vol=%.2f : Pitch=%.2f : Depth=%.2f : Texture=%.2f", looseSkidVolume, looseSkidPitch, looseSkidDepth, looseSurfaceType).." "..wd.name); end
+  607	      -- streams.drawGraph(wd.name.." looseSkidVolume", {value = looseSkidVolume, min = 0, max = 1})
+  609	      -- LOOSE dirt kickup
+  610	      local wheelPeripherySpeedKickup = max(slip * wheelSound.tirePropertiesKickup * 10, absWheelSpeed * wheelSound.tirePropertiesKickup * 4)
+  611	      wheelSound.looseSurfaceKickupLimit = wheelSound.looseSurfaceKickupLimit - dt * wheelPeripherySpeedKickup
+  612	      if wheelSound.looseSurfaceKickupLimit <= 0 and wheelPeripherySpeedKickup > 2 and wd.tireSoundVolumeCoef > 0 then
+
+=== vehicles/covet/covet_engine.jbeam —— 真车的 soundConfig 与起动机采样事件 | 93-132 行 ===
+   93	        "soundConfig": "soundConfig",
+   94	        "soundConfigExhaust": "soundConfigExhaust",
+   96	        //starter motor
+   97	        "starterSample":"event:>Engine>Starter>i4_2001_eng",
+   98	        "starterSampleExhaust":"event:>Engine>Starter>i4_2001_exh",
+   99	        "shutOffSampleEngine":"event:>Engine>Shutoff>i4_2001_eng",
+  100	        "shutOffSampleExhaust":"event:>Engine>Shutoff>i4_2001_exh",
+  101	        "starterVolume":0.76,
+  102	        "starterVolumeExhaust":0.76,
+  103	        "shutOffVolumeEngine":0.76,
+  104	        "shutOffVolumeExhaust":0.76,
+  105	        "starterThrottleKillTime":0.5,
+  106	        "idleRPMStartRate":1,
+  107	        "idleRPMStartCoef":1,
+  109	        //damage deformGroups
+  110	        "deformGroups":["mainEngine", "mainEngine_piping", "mainEngine_accessories"]
+  111	        "deformGroups_oilPan":["oilpan_damage"]
+  112	    },
+  113	    "soundConfig": {
+  114	        "sampleName": "I4_2_engine",
+  115	        "intakeMuffling": 0.7,
+  117	        //"mainGain": -7,
+  118			"mainGain": 0,
+  119	        "onLoadGain":1,
+  120	        "offLoadGain":0.45,
+  122	        "maxLoadMix": 0.65,
+  123	        "minLoadMix": 0,
+  125	        "lowShelfGain":-5,
+  126	        "lowShelfFreq":80,
+  128	        "highShelfGain":-4,
+  129	        "highShelfFreq":2500,
+  131	        "eqLowGain": -6,
+  132	        "eqLowFreq": 500,

@@ -1,0 +1,18 @@
+来源证据文件 08
+================
+URL: https://www.assettocorsa.net/forum/index.php?threads/tire-sounds-from-each-corner.35461/
+最终 URL: 同上（curl -sL，HTTP 200）
+HTTP 状态: 200（原始 HTML 已存 /tmp/gsw_sub_tire/dl/kunos_tirecorner.html；文本转换 /tmp/gsw_sub_tire/txt/kunos_tirecorner.txt）
+抓取时间: 2026-12-13 19:11
+页面标题: Tire Sounds From Each Corner | Kunos Simulazioni - Official Forum（Assetto Corsa 官方论坛）
+作者/版本/发表日期: 官方论坛帖子（2016 年前后，社区讨论帖）
+
+支撑事实（C2 侧证）：Assetto Corsa 中每个轮胎的滑胎声是独立发声的（用户可听见"哪个轮先失去抓地"）。原文片段（英文原样，来自主题帖首楼）：
+
+"Is there a way to set sound in Assetto Corsa so I can hear which tire is letting go? Right now I just get tire squealing all around."
+
+相关版块同类主题（页面"Similar Threads"列表，仅标题）：
+"AC EVO Audio | Tires and Gravel sounds | Jan 17, 2025"
+"Chit Chat Room | More Tire Sounds Can Give More Info | Jul 20, 2016"
+
+说明：这是官方论坛社区帖，只能证明 AC 轮胎声按轮独立、且社区把轮胎声当作抓地反馈使用；AC 的 FMOD 音频管线细节（每车指定 tyre squeal 样本）未能从可打开的官方文档核实（AC Audio Pipeline 文档仅在 Scribd 上，抓取失败），相关说法列入"未核实"。

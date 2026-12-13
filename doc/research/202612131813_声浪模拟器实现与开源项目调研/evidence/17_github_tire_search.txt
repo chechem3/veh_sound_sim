@@ -1,0 +1,28 @@
+# GitHub 仓库搜索记录：轮胎/滑胎声（REST API GET /search/repositories，2026-12-13 抓取，未认证）
+# 参数: sort=stars order=desc per_page=50；查询词只匹配仓库名、描述与主题，不搜 README
+
+01 | tire squeal | 命中总数 0 | 本页返回 0 | sha256 见 search JSON
+02 | tyre squeal | 命中总数 2 | 本页返回 2 | sha256 见 search JSON
+03 | skid sound | 命中总数 9 | 本页返回 9 | sha256 见 search JSON
+04 | tire sound | 命中总数 17 | 本页返回 17 | sha256 见 search JSON
+05 | tyre sound | 命中总数 4 | 本页返回 4 | sha256 见 search JSON
+06 | tire screech | 命中总数 3 | 本页返回 3 | sha256 见 search JSON
+07 | tire noise | 命中总数 12 | 本页返回 12 | sha256 见 search JSON
+08 | tire noise synthesis | 命中总数 0 | 本页返回 0 | sha256 见 search JSON
+09 | skid synthesis | 命中总数 0 | 本页返回 0 | sha256 见 search JSON
+10 | car tire simulation | 失败: API rate limit exceeded for 139.226.115.2. (But here's the good news: Authentica
+
+# 与主题相关的仓库（按星数排序；元数据取自上面的搜索响应）
+
+tk166/Simple-Vehicle-Road-Noise-Simulator | ★2 | C++ | 许可证 MIT | 创建 2021-12-29 | 推送 2021-12-29 | 分支 main | A simple but realistic simulator of vehicle air noise and road noise on flat road with the consideration  of varying vehicle speed, other vehicles passing by and tire skids.
+sanketsbrush/Godot-basic-3D-car-template | ★1 | GDScript | 许可证 MIT | 创建 2026-02-17 | 推送 2026-02-17 | 分支 main | This is basic 3D car template which includes skid-marks , drifting and car sound-effects except crashing sound effect. It's not complete yet , but basic mechanics works butter smooth
+lassedtu/gj26-cs | ★1 | C | 许可证 Unlicense | 创建 2026-11-07 | 推送 2026-11-07 | 分支 main | A small C library that makes the sound of a car, calculating the engine, the tyres on the ground, the slide, the starter motor and the engine stall in real time.
+hebristeanvasile01/FS25_HardBraking | ★1 | Lua | 许可证 NOASSERTION | 创建 2026-10-31 | 推送 2026-11-16 | 分支 main | FS25 mod: hard braking with locked wheels, tire screech and skid marks on asphalt and concrete. Multiplayer supported.
+tmulho200/Tyre-Squeal | ★0 | C++ | 许可证 None | 创建 2016-12-07 | 推送 2016-12-07 | 分支 master | None
+PepeSleuth/Tire-Skid-Sound-Effect-Loop | ★0 | HTML | 许可证 None | 创建 2026-11-15 | 推送 2026-11-15 | 分支 main | None
+yukimasui/paddock-sim | ★0 | Rust | 许可证 None | 创建 2026-10-24 | 推送 2026-10-24 | 分支 main | Rust/Bevy driving simulator for a real wheel and pedals: physical tires, force feedback, drivetrain and procedural engine sound
+Wasabules/revforge-circuit | ★0 | TypeScript | 许可证 MIT | 创建 2026-12-01 | 推送 2026-12-01 | 分支 main | A driving game where every tyre force and every sound is computed live: the playable demo of Revforge. three.js, TypeScript, WebAssembly.
+Jwillc/chimera-kiln | ★0 | Rust | 许可证 MIT | 创建 2026-11-12 | 推送 2026-11-12 | 分支 main | KILN: spin a tyre up on an engine, knock it loose, and fly it off a ladder into a chimney. Simulated physics; every sound is a CHIMERA voice.
+TakitaNaoki/Tire_journal_summary | ★0 | TeX | 许可证 None | 创建 2026-07-14 | 推送 2026-07-14 | 分支 main | Here is a compilation of papers on tire noise.
+
+共 10 个入选；其余命中多为游戏作弊器、Asmr 页面等无关仓库。

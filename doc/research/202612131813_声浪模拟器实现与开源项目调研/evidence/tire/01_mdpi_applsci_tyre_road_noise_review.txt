@@ -1,0 +1,44 @@
+来源证据文件 01
+================
+URL: https://www.mdpi.com/2076-3417/16/23/11838
+最终 URL: https://www.mdpi.com/2076-3417/16/23/11838 （curl -sL，HTTP 200）
+HTTP 状态: 200（原始 HTML 已存 /tmp/gsw_sub_tire/dl/mdpi_review.html，960 KB）
+抓取时间: 2026-12-13 19:06
+页面标题: Tyre–Road Interaction Noise: A Review of Generation Mechanisms, Measurement and Evaluation, and Noise-Reduction Technologies
+作者/版本/发表日期: Chenglin Shi, Qinghua Li, Liang Wang, Qiang Zhang；Applied Sciences (MDPI), 2026, 16(23), 11838；DOI: 10.3390/app162311838（开放获取）
+
+本文件为滚动噪声（tyre/road rolling noise）产生机理的关键原文片段。以下英文均原样摘自该页（在下载的 HTML 正文中用字符串匹配逐一验证过存在）。
+
+--- 摘要（Abstract 开头句） ---
+"Tyre–road noise is a major source of road traffic noise."
+
+--- 小节：Tread pattern / 结构振动（胎面块撞击机理） ---
+"Tyre vibration noise is caused by road-texture-induced excitation of the tyre tread."
+"When the tread blocks are compressed, bending waves are generated in the tyre carcass"
+
+--- 小节：Air pumping（气泵效应） ---
+"the air trapped within the grooves is repeatedly compressed and released, producing the air-pumping effect"
+"Aerodynamic mechanisms act mainly in the high-frequency range above 1 kHz."
+
+--- 小节：Pipe resonance（管共振，与气泵相关） ---
+"When a groove is closed by the road surface, it may also form an acoustic pipe and generate pipe resonance"
+
+--- 小节：Horn effect（喇叭效应） ---
+"The wedge-shaped converging space between the tyre and the road surface amplifies the sound waves radiated outwards"
+"...producing the horn effect"
+（同一综述另一处归纳："...horn effect all amplify sound pressure within specific frequency bands; however, they differ in their spatial origin, dominant frequency range, and speed dependence."）
+
+--- 小节：Contact filtering（接触滤波） ---
+"these models can simulate the enveloping effect and contact filtering associated with short-wavelength texture"
+"confirming that contact filtering mainly affects short-wavelength excitation"
+
+--- 频段信息（正文多处） ---
+- 振动辐射噪声约 400–5000 Hz（引 Demetgül et al., OBSI）。
+- 气动机制主要在 1 kHz 以上。
+- 多机制叠加的谱峰约 800–1250 Hz，峰在 1 kHz 附近。
+- 侧壁振动在 1 kHz 以下主导；horn effect 在 400 Hz 以上起作用。
+- 研究常用频带约 315–5000 Hz。
+- mega-texture 对应 315–800 Hz；micro-texture 约 2–8 kHz。
+
+--- 该文是否提到滑胎啸叫（squeal）/stick-slip ---
+未提及（全文检查无 "squeal" / "stick-slip" 相关内容）。本文件仅作为滚动噪声机理与频段的证据。

@@ -1,0 +1,18 @@
+来源编号: 09
+URL: https://apps.microsoft.com/detail/xp9md3pwss5gx5
+最终URL: https://apps.microsoft.com/detail/xp9md3pwss5gx5（另试过 ?hl=zh-cn&gl=CN 与 ?hl=en-us&gl=US）
+HTTP状态: 200（页面可打开，但正文为 JS 动态渲染，抓取仅获得页面标题）
+抓取时间: 2026-12-13 18:31-18:35 (+0800)（多次尝试）
+页面标题: "声浪模拟器 - Download and install on Windows | Microsoft Store"（zh-cn 变体标题: "声浪模拟器 - Windows官方下载 | 微软应用商店 | Microsoft Store"）
+产品ID: XP9MD3PWSS5GX5
+说明: 该 Microsoft Store 详情页为 JS 渲染，WebFetch 与 displaycatalog API（https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=XP9MD3PWSS5GX5&market=CN/US，返回 {"Products":[]}）均未能取到正文，以下为本次抓取能核实的全部内容。
+
+【可核实内容】
+页面标题（zh-cn）: "声浪模拟器 - Windows官方下载 | 微软应用商店 | Microsoft Store"
+页面标题（en-us）: "声浪模拟器 - Download and install on Windows | Microsoft Store"
+→ 可证实：Microsoft Store 中存在名为"声浪模拟器"的应用，产品 ID XP9MD3PWSS5GX5，面向 Windows 平台分发。
+
+【未能核实（仅见于搜索结果摘要，未在页面原文中读到）】
+- 开发者名称"长沙硕捷汽车服务有限公司"：来自 WebSearch 摘要（自称来源为 apps.microsoft.com 详情页），页面正文未抓到，未核实。
+- 应用描述（法拉利、兰博基尼等车型选择等）：来自 WebSearch 摘要，未核实。
+- 该应用"通过 Tencent MyApp 提供"（即应用宝联运的安卓应用）：来自 WebSearch 摘要，未核实。

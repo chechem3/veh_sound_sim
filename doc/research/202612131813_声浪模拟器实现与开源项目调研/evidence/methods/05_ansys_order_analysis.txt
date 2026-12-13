@@ -1,0 +1,17 @@
+证据文件 05 — Ansys 官方帮助文档 "What Order Analysis Is"（阶次/阶次分析定义）
+====================================================================
+URL: https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/Sound_SAS_UG/Sound/UG_SAS/what_order_analysis__is_76022.html
+最终 URL: 同上
+HTTP 状态: 200（curl 下载，python -I 脚本转文本）
+抓取时间: 2026-12-13
+页面标题: What Order Analysis Is — Ansys Sound Analysis (Sound_SAS_UG), Release 2024 R2
+版本: "Release 2024 R2 - © ANSYS, Inc. All rights reserved"（Ansys 公开帮助页）
+
+全文很短，以下为几乎全部正文（英文原样）：
+
+[Orders and Harmonic Tools » What Order Analysis Is]
+"This section introduces order analysis, a method used to study the noise or vibration produced by rotating machines."
+"Each part of rotating machines produces a sound and a vibration pattern that contributes to the whole machine's sound and vibration. This type of sound is generally related to a RPM profile, which is the evolution in time of the Revolution Per Minute (RPM). The harmonics and partial components related to this rotational speed are called orders. Their respective frequency is directly proportional to the speed of revolution. Usually the fundamental frequency of this phenomenon is called order #1, and order #N is the N-th harmonic of this fundamental."
+"Order Detection - This section allows you to detect precisely the fundamental frequency from a sound. From this detection, you can create the RPM signal to associate with your signal."
+"Order Selection - ... For example, you can separate the sound emitted by the engine and the noise coming from other sources."
+页脚: "Contains proprietary and confidential information of ANSYS, Inc. and its subsidiaries and affiliates. Release 2024 R2 - © ANSYS, Inc. All rights reserved"

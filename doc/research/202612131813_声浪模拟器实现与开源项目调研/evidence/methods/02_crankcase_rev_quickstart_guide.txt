@@ -1,0 +1,41 @@
+证据文件 02 — Crankcase Audio REV 2 Quickstart Guide（REV for Wwise 随附官方快速入门指南，PDF）
+====================================================================
+URL: https://media.gowwise.com/documents/library/CrankcaseAudioREV_Quickstart_Guide_en.pdf
+最终 URL: 同上
+HTTP 状态: 200（curl 下载，pdftotext -layout 转文本）
+抓取时间: 2026-12-13
+标题: REV 2 QUICKSTART GUIDE, ©2023 by Crankcase Audio Inc., v. 2.23
+说明: media.gowwise.com 为第三方文档镜像站点（托管 Wwise 相关插件文档）；PDF 版权页标注 ©2023 Crankcase Audio Inc.。Audiokinetic 官网本体拒绝对本环境访问（403），故以该 PDF 作为 REV 插件官方文档证据。
+原始文件: /tmp/gsw_sub_methods/dl/crankcase_rev_guide.pdf (256,592 字节)
+
+以下为原文片段（英文原样，标注原文小节）：
+
+[Legal Notices / 开篇]
+"This guide is copyrighted ©2023 by Crankcase Audio Inc."
+"REV, the REV Shift-Pattern Logo and the Crankcase Audio Logo are trademarks or registered trademarks of Crankcase Audio Inc."
+
+[开篇（准备源素材）]
+"Prior to using REV 2, it is best to have all your source material processed, edited and organized in such a way that it allows you to easily find and iterate on content. It is also very helpful to know something about the content you are working with, in particular the engine configuration (i.e. number of cylinders) and the RPM range of the recording."
+"Start REV 2. Choose File>Open wav file and select your target acceleration or deceleration sample (aka ramp or sweep)."
+
+[Spectral Analysis and Display]
+"REV 2 will process your file and then display a detailed spectrogram of the content. The content that is most useful for REV 2 for the analysis of most normal combustion engines will almost always be below 1000Hz, so the initial display will zoom in by default to include only content below 1500Hz."
+"For an acceleration segment, set the start boundary by Ctrl+Clicking at the point on the spectrogram where the pitch of the recording is lowest and starting to rise; set the end boundary by Alt+Clicking at the peak of the RPM of the recording (and vise-versa for a deceleration recording)."
+
+[Cycle Tracking (Harmonic Tagging)]（核心原理：按谐波标记发动机循环）
+"The Cycle Tracking phase uses an advanced harmonic detection algorithm to create a pitch map of the engine sound. With some variability, engines will tend to have dominant harmonics corresponding to the number of cylinders in the engine. So, in the following example of a V8 engine analysis, the harmonic with the highest amplitude (represented by a darker, thicker line) happens to be the eighth harmonic:"
+"RE V 2 will calculate the structure of the harmonics and then pop up a window with several options."（原文如此，"RE V"为PDF断字）
+"The bottom of this window displays the calculated RPM and frequency (in Hz) of the recording at your selected location based on the automatic harmonic identification."
+
+[倍频程纠偏]
+"If the RPM value seems too high or too low by a magnitude of double or one-half, you can shift the tracking by using the +1 Octaves or -1 Octaves options until the RPM value seems accurate, and then begin tracking."
+
+[Playback]
+"By scrubbing the mouse in the display window, you can play the sample forwards and backwards, as slowly or as quickly as you want, to the point of being able to 'freeze' the playback at a static RPM, all the while maintaining the character and aggression of the original recording."
+
+[Troubleshooting]（多谐波引导跟踪）
+"The most common problem with pitch detection and cycle tracking is interference from external low frequency noise. ... However, REV uses multiple harmonics to guide its tracking, so it is quite safe to ignore the very low-order harmonics. This can be accomplished by sliding the 'Min Harmonic to track' slider up one or two positions:"
+"In cases where higher frequency noises is confusing the algorithm (such as turbo or supercharger whines), try lowering the 'Max harmonic to track' slider by several notches, and run the auto-tagging operation again."
+
+[Simulation]
+"The simulation tab is an advanced parameter control and modeling section which is a mirror of the functionality available in the runtime. Further information is available in the full documentation."

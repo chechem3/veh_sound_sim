@@ -1,0 +1,20 @@
+来源证据文件 07
+================
+URL: https://krotos.studio/blog/car-driving-sfx
+最终 URL: https://krotos.studio/blog/car-driving-sfx （curl -sL，HTTP 200）
+HTTP 状态: 200（原始 HTML 已存 /tmp/gsw_sub_tire/dl/krotos_vehicles.html）
+抓取时间: 2026-12-13 19:11
+页面标题: Introducing Everyday Vehicles – Car Sound Effects（Krotos Studio 官方博客）
+作者/版本/发表日期: Krotos Studio 博客文章
+
+支撑事实（C3 产品侧，弱）：Krotos Studio 有商用"车辆驾驶 SFX"产品线，但其卖点与页面内容针对发动机/驾驶声，未见轮胎打滑/滑胎声条目（页面全文检索 "tire/tyre/skid/screech" 均为 0 次命中）。原文片段（英文原样）：
+
+"Domestic car driving sound effects, including sedans, SUVs & Electric cars are all included in this pack."
+
+"You don't need to juggle with engine revs at different speeds and attempt to crossfade them together. Each vehicle preset can be performed slowly or at speed without having to layer sounds together, letting you drive the scene with complete control."
+
+"Create full vehicle sequences in real time, covering soft idling to driving at speed"
+
+"Driving sound effects are traditionally created through a tedious labour of sourcing, layering and tweaking a whole array of car revs, engines and accelerations at different speeds."
+
+结论用途：作为"商业车辆音效库以驾驶/引擎声为主、未专门列出滑胎声"的旁证，防止调研报告中夸大 Krotos 在轮胎声方面的产品覆盖。
