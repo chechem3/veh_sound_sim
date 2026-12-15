@@ -1,5 +1,8 @@
-"""渲染若干工况的 WAV 试听文件（无头，不出声），写到 output/audio/（不进 git）。
+"""AC7：车辆模型驱动渲染工况 WAV 试听文件（无头，不出声），写到 output/audio/。
 
+踏板脚本 → veh_model 1 ms 步进 → VehSoundInput → veh_sound 渲染。
+滑移、转速、挡位全部来自模型：换挡锯齿与转弯侧滑啸叫是自然涌现的，不是脚本曲线。
+末尾自检：文件非静音、全油门工况有换挡锯齿、转弯段 slip 上升。
 用法：python host-pc/tools/render_scenarios.py [工况编号 ...]   # 不带参数渲染全部
 """
 import sys
@@ -12,13 +15,60 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "host-pc"))
 
 from vehsound_host.binding import (  # noqa: E402
-    VehSoundCore, default_preset, preset_from_file, VehSoundInput,
+    VehSoundCore, VehModelCore, vehicle_model_default_config, VehModelPedals,
+    VehSoundInput, VEH_MODEL_DT, SURFACES, default_preset, preset_from_file,
 )
 from vehsound_host.main import load_skid_sample  # noqa: E402
 
 SR = 44100
 BLOCK = 441  # 10 ms
 OUT = ROOT / "output" / "audio"
+SOUND_DLL = ROOT / "build" / "synth-core" / "Release" / "veh_sound.dll"
+MODEL_DLL = ROOT / "build" / "vehicle-model" / "Release" / "veh_model.dll"
+SKID_SAMPLE = ROOT / "assets" / "tires_squal_loop.wav"
+
+
+class ModelRunner:
+    """踏板脚本 → 模型 1 ms 步进 → 声音输入；记录 (t, rpm, speed, slip, gear) 轨迹供自检。"""
+
+    def __init__(self):
+        self.m = VehModelCore(MODEL_DLL)
+        if self.m.init(vehicle_model_default_config()) != 0:
+            raise RuntimeError("车辆模型初始化失败")
+        self._ped = VehModelPedals()
+        self.trace = []
+
+    def block_input(self, t0, dur, pedal_fn):
+        """推进 dur 秒模型时间，返回块边界时刻的 VehSoundInput。"""
+        steps = int(round(dur / VEH_MODEL_DT))
+        for i in range(steps):
+            t = t0 + i * VEH_MODEL_DT
+            th, br, st, surf, running, cranking = pedal_fn(t)
+            self._ped.throttle = th
+            self._ped.brake = br
+            self._ped.steer = st
+            self._ped.gear_request = 0
+            self._ped.auto_gearbox = True
+            self._ped.surface = surf
+            self._ped.running = running
+            self._ped.cranking = cranking
+            self.m.set_pedals(self._ped)
+            self.m.step()
+        out = self.m.read_out()
+        t_end = t0 + dur
+        self.trace.append((t_end, out.rpm, out.speed_kmh, out.slip, out.gear))
+        return VehSoundInput(
+            rpm=out.rpm,
+            throttle=th,
+            speed=out.speed_kmh,
+            slip=out.slip,
+            slip_angle=0.0,
+            surface=surf,
+            grass=SURFACES[surf] in ("dirt", "gravel", "grass"),
+            running=out.running,
+            cranking=cranking,
+            stall=0.0,
+        )
 
 
 def piecewise(t, points):
@@ -31,32 +81,80 @@ def piecewise(t, points):
     return points[-1][1]
 
 
-def const(v):
-    return lambda t: v
+# ---- 工况踏板脚本：func(t) -> (throttle, brake, steer, surface, running, cranking) ----
+
+def cold_start(t):
+    """冷启动：起动机带动约 1 秒，随后着火回怠速（起动机啸叫与着火瞬间来自模型）。"""
+    return (0.0, 0.0, 0.0, 0, t >= 1.0, t < 1.0)
 
 
-def run(name, dur, preset, func):
-    core = VehSoundCore(ROOT / "build" / "Release" / "veh_sound.dll")
+def launch_shifts(t):
+    """起步挠胎 + 连升挡：全油门挠胎起步，随后 0.65 油门咬地连续升挡，收油滑行。"""
+    if t < 1.0:
+        th = 0.0
+    elif t < 3.5:
+        th = 1.0
+    elif t < 10.0:
+        th = 0.65
+    else:
+        th = 0.0
+    return (th, 0.0, 0.0, 0, True, False)
+
+
+def brake_lockup(t):
+    """弯前重刹：加速到 ~90 km/h 后踩死刹车抱死，收滑跑再滑行。"""
+    if t < 5.0:
+        th = 0.7
+    else:
+        th = 0.0
+    br = piecewise(t, [(4.5, 0.0), (5.0, 1.0), (7.0, 1.0), (7.4, 0.0)])
+    return (th, br, 0.0, 0, True, False)
+
+
+def corner_skid(t):
+    """转弯侧滑：加速后大转向，前轴侧向滑移饱和 → 啸叫自然出现。"""
+    steer = piecewise(t, [(3.5, 0.0), (4.0, 0.35), (8.0, 0.35), (8.5, 0.0)])
+    return (0.45, 0.0, steer, 0, True, False)
+
+
+def corner_wet(t):
+    """湿沥青转弯：附着更低（μ0.75），同幅度转向更早饱和。"""
+    steer = piecewise(t, [(2.5, 0.0), (3.0, 0.3), (6.0, 0.3), (6.5, 0.0)])
+    return (0.4, 0.0, steer, 1, True, False)
+
+
+def loose_surfaces(t):
+    """碎石 → 草皮：油门脉冲在低附着地面打滑，对比地面噪声与更闷的滑胎音色。"""
+    th = piecewise(t, [(0.0, 0.0), (1.0, 0.55), (3.0, 0.55), (3.6, 0.1),
+                       (5.0, 0.1), (5.6, 0.55), (7.6, 0.55), (8.2, 0.0)])
+    surf = 5 if t < 5.0 else 6
+    return (th, 0.0, 0.0, surf, True, False)
+
+
+SCENARIOS = [
+    ("01_冷启动_怠速", 8.0, None, cold_start),
+    ("02_起步挠胎_连升挡", 12.0, None, launch_shifts),
+    ("03_弯前重刹_抱死", 10.0, None, brake_lockup),
+    ("04_转弯侧滑", 10.0, None, corner_skid),
+    ("05_湿滑转弯", 8.0, None, corner_wet),
+    ("06_碎石与草皮", 10.0, None, loose_surfaces),
+    ("07_sporty对比_起步挠胎", 12.0,
+     ROOT / "host-pc" / "presets" / "sporty.json", launch_shifts),
+]
+
+
+def render(name, dur, preset_path, pedal_fn):
+    """渲染一个工况，返回 (数据, 轨迹)。"""
+    core = VehSoundCore(SOUND_DLL)
+    preset = preset_from_file(preset_path) if preset_path else default_preset()
     core.set_preset(preset)
-    core.set_skid_sample(load_skid_sample(ROOT / "assets" / "tires_squal_loop.wav"))
+    core.set_skid_sample(load_skid_sample(SKID_SAMPLE))
+    runner = ModelRunner()
+
     total = int(dur * SR)
     buf = np.zeros(total, dtype=np.float32)
-    inp = VehSoundInput(
-        rpm=0.0, throttle=0.0, speed=0.0, slip=0.0, slip_angle=0.0,
-        surface=0, grass=False, running=False, cranking=False, stall=0.0,
-    )
     for i in range(0, total, BLOCK):
-        t = i / SR
-        p = func(t)
-        inp.rpm = p.get("rpm", 0.0)
-        inp.throttle = p.get("throttle", 0.0)
-        inp.speed = p.get("speed", 0.0)
-        inp.slip = p.get("slip", 0.0)
-        inp.surface = p.get("surface", 0)
-        inp.grass = bool(p.get("grass", False))
-        inp.running = bool(p.get("running", True))
-        inp.cranking = bool(p.get("cranking", False))
-        inp.stall = p.get("stall", 0.0)
+        inp = runner.block_input(i / SR, BLOCK / SR, pedal_fn)
         core.render_into(inp, buf[i : i + BLOCK])
     fade = int(0.01 * SR)  # 首尾 10 ms 淡入淡出，避免文件边缘咔哒
     buf[:fade] *= np.linspace(0.0, 1.0, fade)
@@ -65,93 +163,52 @@ def run(name, dur, preset, func):
     path = OUT / f"{name}.wav"
     sf.write(path, buf, SR, subtype="PCM_16")
     print(f"{path.name}  {dur:.0f}s  {path.stat().st_size // 1024} KB")
+    return buf, runner.trace
 
 
-# ---- 工况定义：func(t) -> 输入参数字典 ----
+def verify(results):
+    """AC7 自检：非静音 / 换挡锯齿 / 转弯滑移上升。"""
+    fails = []
 
-def cold_start(t):
-    """冷启动：起动机带动约 1 秒，随后着火回怠速（能听到起动机啸叫与着火瞬间）。"""
-    cranking = t < 1.0
-    rpm = piecewise(t, [(0.0, 250.0), (1.0, 250.0), (1.35, 900.0)]) if t >= 1.0 else 250.0
-    return dict(rpm=rpm, throttle=0.0, speed=0.0, running=t >= 1.0, cranking=cranking)
+    def check(cond, msg):
+        print(("PASS: " if cond else "FAIL: ") + msg)
+        if not cond:
+            fails.append(msg)
 
+    for name, buf, trace in results:
+        rms = float(np.sqrt(np.mean(buf.astype(np.float64) ** 2)))
+        check(rms > 1e-3, f"{name} 非静音（RMS {rms:.4f}）")
 
-def throttle_rise(t):
-    """油门起落：怠速 → 踩到 ~3000 → 松回怠速（听引擎随油门的音色变化与怠速不稳）。"""
-    throttle = piecewise(t, [(0.0, 0.0), (1.2, 0.4), (5.0, 0.4), (6.5, 0.12), (9.2, 0.12), (9.7, 0.0)])
-    return dict(rpm=900.0 + throttle * 5400.0, throttle=throttle, speed=60.0 * min(1.0, throttle * 3))
+    by_name = {name: trace for name, _, trace in results}
+    for name in by_name:
+        gears = [row[4] for row in by_name[name]]
+        ups = sum(1 for a, b in zip(gears, gears[1:]) if b > a)
+        if "升挡" in name:
+            check(ups >= 2, f"{name} 换挡锯齿（升挡 {ups} 次 ≥2）")
 
+    corner = by_name["04_转弯侧滑"]
+    turn_slip = [row[3] for row in corner if 4.0 <= row[0] <= 8.0]
+    check(len(turn_slip) > 0 and max(turn_slip) >= 0.4,
+          f"转弯段滑移上升（峰值 {max(turn_slip) if turn_slip else 0:.2f} ≥0.4）")
 
-def wot_default(t):
-    """全油门两连升挡：三次拉到 6300 断油区（听断油节奏），收油滑行。"""
-    rpm = piecewise(t, [
-        (0.3, 900.0), (2.2, 6300.0), (2.5, 3200.0),
-        (4.4, 6300.0), (4.7, 3200.0),
-        (6.6, 6300.0),
-        (7.3, 6300.0), (11.0, 1100.0),
-    ])
-    throttle = piecewise(t, [(0.0, 0.0), (0.3, 1.0), (7.0, 1.0), (7.6, 0.0)])
-    speed = piecewise(t, [(0.3, 30.0), (7.3, 180.0), (11.0, 120.0)])
-    return dict(rpm=rpm, throttle=throttle, speed=speed)
-
-
-def skid_asphalt(t):
-    """沥青滑胎：两次进弯打滑（0.9 深滑 + 一次短促修正）。"""
-    rpm = piecewise(t, [(0.0, 3100.0), (3.0, 3400.0), (6.0, 3200.0)])
-    slip = piecewise(t, [
-        (0.0, 0.0), (2.0, 0.0), (2.6, 0.9), (4.8, 0.9),
-        (5.4, 0.15), (6.5, 0.15), (7.0, 0.8), (8.5, 0.8), (9.4, 0.0),
-    ])
-    return dict(rpm=rpm, throttle=0.45, speed=90.0, slip=slip, surface=0)
-
-
-def skid_wet(t):
-    """湿沥青滑胎：滑移更浅、路面系数更高（1.67），听湿滑路面的音色差。"""
-    slip = piecewise(t, [(0.0, 0.0), (1.5, 0.0), (2.1, 0.7), (4.0, 0.7), (4.6, 0.1), (6.5, 0.1)])
-    return dict(rpm=3000.0, throttle=0.4, speed=80.0, slip=slip, surface=1)
-
-
-def loose_surfaces(t):
-    """碎石 → 草皮：同一组滑移动作，对比松软路面的地面噪声与更闷的滑胎。"""
-    slip = piecewise(t, [(0.0, 0.0), (1.5, 0.0), (2.2, 0.55), (4.2, 0.55), (5.0, 0.3),
-                         (6.0, 0.3), (6.6, 0.45), (8.5, 0.45), (9.4, 0.0)])
-    gravel = t < 5.0
-    return dict(rpm=2600.0, throttle=0.35, speed=60.0, slip=slip,
-                surface=5 if gravel else 6, grass=not gravel and False or (t >= 5.0))
-
-
-def wot_sporty(t):
-    """sporty preset 对比：断油上限 7200、滑移阈值 0.25、音高模式 1。"""
-    rpm = piecewise(t, [
-        (0.3, 900.0), (2.5, 7200.0), (2.8, 3400.0),
-        (5.0, 7200.0), (5.3, 3400.0),
-        (7.4, 7200.0),
-        (8.0, 7200.0), (11.5, 1100.0),
-    ])
-    throttle = piecewise(t, [(0.0, 0.0), (0.3, 1.0), (7.8, 1.0), (8.4, 0.0)])
-    speed = piecewise(t, [(0.3, 30.0), (8.0, 190.0), (11.5, 120.0)])
-    return dict(rpm=rpm, throttle=throttle, speed=speed)
-
-
-SCENARIOS = [
-    ("01_冷启动_怠速", 8.0, default_preset(), cold_start),
-    ("02_油门起落", 10.0, default_preset(), throttle_rise),
-    ("03_全油门_断油_升挡", 12.0, default_preset(), wot_default),
-    ("04_沥青滑胎", 10.0, default_preset(), skid_asphalt),
-    ("05_湿沥青滑胎", 8.0, default_preset(), skid_wet),
-    ("06_碎石与草皮", 10.0, default_preset(), loose_surfaces),
-    ("07_sporty对比_全油门", 12.0, preset_from_file(ROOT / "host-pc" / "presets" / "sporty.json"), wot_sporty),
-]
+    if fails:
+        print("AC7 FAIL")
+        return 1
+    print("AC7 PASS")
+    return 0
 
 
 def main(argv):
     picks = {int(a) for a in argv} if argv else set(range(1, len(SCENARIOS) + 1))
-    for idx, (name, dur, preset, func) in enumerate(SCENARIOS, start=1):
+    results = []
+    for idx, (name, dur, preset_path, pedal_fn) in enumerate(SCENARIOS, start=1):
         if idx not in picks:
             continue
-        run(name, dur, preset, func)
+        buf, trace = render(name, dur, preset_path, pedal_fn)
+        results.append((name, buf, trace))
     print(f"完成。文件在 {OUT}")
+    return verify(results) if len(results) == len(SCENARIOS) else 0
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))
