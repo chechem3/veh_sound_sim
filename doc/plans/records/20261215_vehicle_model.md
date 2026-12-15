@@ -1,7 +1,7 @@
 ---
 title: 车辆声音模拟的车辆模型（完备车辆动力学）
 summary: 为声音模拟补一个可移植 C 完备车辆动力学模型——10 自由度整车 + Pacejka 联合滑移轮胎 + 发动机/离合/变速/差速动力链，油门/刹车/转向/挡位到转速与滑移由物理推导
-status: Draft          # Idea / Draft / Locked / Done
+status: Locked         # Idea / Draft / Locked / Done
 class: M               # S / M / L
 type:                  # research（研究类，走 gsw-research）或留空（实现类）
 language: zh
