@@ -49,7 +49,7 @@ mr:                   # gsw-ship 开完 MR/PR 后填链接
 
 | 编号 | 决策 | 状态 |
 |---|---|---|
-| D1 | **独立 `vehicle-model/` C 库**（自己的 DLL/测试/CMake），synth-core 保持纯音频；模型经 ctypes 由 host 驱动，输出组装成 `VehSoundInput` 喂给声音核心 | **待确认**（建议答案） |
+| D1 | **独立 `vehicle-model/` C 库**（自己的 DLL/测试/CMake），synth-core 保持纯音频；模型经 ctypes 由 host 驱动，输出组装成 `VehSoundInput` 喂给声音核心 | **已确认**（使用者 2026-12-15 拍板："独立库"） |
 | D2 | **自动挡 + 可切手动**：按转速阈值自动升降挡，离合用"转矩容量"模型（起步/换挡自然打滑）；键盘 Q/E 手动升降挡、T 切自动/手动 | **待确认** |
 | D3 | **Open-Car-Dynamics 回放对比不纳入本期**：`ReplayInput` 用随仓库的合成示例 CSV 冒烟；真实对比待 WSL/Docker 环境就绪后另开小项 | **待确认** |
 | D4 | **键位改造**：W/S 油门、X/Z 刹车、**A/D 或 ←/→ 转向**（新增，前轮转角带速率限制）、Q/E 挡位、T 自动/手动、G 路面循环、R 着火、B 起动机 | **待确认** |
