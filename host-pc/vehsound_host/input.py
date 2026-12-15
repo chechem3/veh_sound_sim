@@ -57,8 +57,8 @@ class SliderInput(InputSource):
         self.speed = 0.0
         self._last_poll = time.perf_counter()
 
-    def poll_keys(self):
-        """界面线程调用：消费按键缓冲（每个按键事件计一次）。"""
+    def poll_keys(self, dt=0.0):
+        """界面线程调用：消费按键缓冲（每个按键事件计一次）。dt 与 ModelInput 同签名，这里不用。"""
         if sys.platform != "win32":
             return
         while msvcrt.kbhit():
@@ -265,10 +265,11 @@ class ModelInput(InputSource):
         self.speed_kmh = out.speed_kmh
         self.slip = out.slip
         self.gear = out.gear
+        # 模型的 speed_kmh 是车身系纵向速度（倒车/甩尾时为负）；声音核心要求车速为非负大小
         return VehSoundInput(
             rpm=out.rpm,
             throttle=self.throttle,
-            speed=out.speed_kmh,
+            speed=abs(out.speed_kmh),
             slip=out.slip,
             slip_angle=0.0,
             surface=self.surface,

@@ -16,7 +16,7 @@ import soundfile as sf
 
 from .audio import AudioOutput
 from .binding import (
-    VehSoundCore, preset_from_file, default_preset, VEH_SOUND_FORMAT_VERSION,
+    VehSoundCore, preset_from_file, default_preset, preset_with_headroom, VEH_SOUND_FORMAT_VERSION,
     VehModelCore, vehicle_model_default_config,
 )
 from .input import SliderInput, ReplayInput, ScriptedInput, ModelInput
@@ -27,6 +27,10 @@ DEFAULT_MODEL_DLL = REPO_ROOT / "build" / "vehicle-model" / "Release" / "veh_mod
 DEFAULT_PRESET = Path(__file__).resolve().parent.parent / "presets" / "default.json"
 DEFAULT_SAMPLE = REPO_ROOT / "assets" / "tires_squal_loop.wav"
 TARGET_RATE = 44100
+# 模型驱动的输入会把"高转引擎 + 滑胎 + 路面噪声"叠到一起，preset 原增益下核心的硬限幅会削波。
+# 把 AC5 的 60 s 驾驶脚本离线走一遍管线实测：增益 1.0 有 455 个块削波，0.7 剩 12 个，0.6 剩 1 个，
+# 0.55 时峰值 0.96、无削波。只作用于模型驱动路径；滑条/回放/脚本路径保持原响度。
+MODEL_HEADROOM = 0.55
 
 
 def load_skid_sample(path) -> np.ndarray:
@@ -85,6 +89,8 @@ def main(argv=None):
     sound.set_skid_sample(load_skid_sample(args.sample))
 
     preset = load_preset(args.preset)
+    if args.input == "model":
+        preset = preset_with_headroom(preset, MODEL_HEADROOM)
     rc = sound.set_preset(preset)
     if rc != 0:
         print(f"[警告] preset 被核心拒绝（rc={rc}），回退缺省 preset", file=sys.stderr)

@@ -77,6 +77,15 @@ def preset_from_file(path) -> VehSoundPreset:
     return preset
 
 
+def preset_with_headroom(preset: VehSoundPreset, gain: float) -> VehSoundPreset:
+    """引擎与轮胎两路增益同乘 gain（0~1）：在核心的硬限幅之前整体让出 headroom。
+    核心把混音结果钳在 ±1，多路叠加超过满刻度就是硬削波。"""
+    out = VehSoundPreset.from_buffer_copy(preset)
+    out.engine_gain = min(2.0, preset.engine_gain * gain)
+    out.tire_gain = min(2.0, preset.tire_gain * gain)
+    return out
+
+
 class VehSoundCore:
     """DLL 句柄 + 状态缓冲。render_into 直接写进宿主给的 numpy 数组，音频回调零拷贝。"""
 
@@ -184,7 +193,7 @@ def vehicle_model_default_config() -> VehModelConfig:
         track_width=f(1.5), cg_height=f(0.5), wheel_radius=f(0.31),
         Iz=f(1800.0), Iw=f(1.2), Ixx_roll=f(550.0), Iyy_pitch=f(1600.0),
         gear_ratios=(f * 5)(3.4, 2.0, 1.4, 1.0, 0.8), reverse_ratio=f(3.2),
-        final_drive=f(3.9), Ie=f(0.25), clutch_capacity=f(350.0), max_torque=f(220.0),
+        final_drive=f(3.9), Ie=f(0.25), clutch_capacity=f(350.0), max_torque=f(320.0),
         idle_rpm=f(900.0), shift_up_rpm=f(5600.0), shift_down_rpm=f(1800.0), rpm_limit=f(7200.0),
         pacejka_b=f(9.0), pacejka_c=f(1.5), pacejka_e=f(0.96),
         peak_slip_ratio=f(0.11), peak_slip_angle_rad=f(0.14),
