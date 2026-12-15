@@ -8,6 +8,8 @@
 #define RPM_TO_RAD 0.1047197551f
 #define GRAV 9.81f
 #define LOW_SPEED_REF 2.0f
+#define STALL_FRACTION 0.45f /* 变矩器失速转速 = 怠速 + 0.45×(升挡点−怠速) */
+#define FZ_MIN 30.0f         /* 单轮簧载载荷下限（空载轮），保证数值非负 */
 
 typedef struct VehModelState
 {
@@ -28,6 +30,7 @@ typedef struct VehModelState
     float lateral_g;
     float fz_out[VEH_MODEL_WHEELS];
     int fault;
+    int inited; /* 仅由成功的 veh_model_init 置 1；为 0 时 step 拒绝推进 */
 } VehModelState;
 
 static float Clamp(float v, float lo, float hi)
@@ -107,6 +110,7 @@ int veh_model_init(void *state, const VehModelConfig *cfg)
     }
     memset(s, 0, sizeof(*s));
     s->cfg = *cfg;
+    s->inited = 1;
     s->gear = 0;
     s->ped.surface = VEH_MODEL_SURFACE_ASPHALT;
     return 0;
@@ -171,7 +175,7 @@ void veh_model_out(const void *state, VehModelOut *out)
 int veh_model_step(void *state)
 {
     VehModelState *s = (VehModelState *)state;
-    if (s == NULL)
+    if (s == NULL || !s->inited)
     {
         return -1;
     }
@@ -211,21 +215,23 @@ int veh_model_step(void *state)
     {
         s->clutch_timer -= dt;
     }
-    else if (s->ped.running && s->gear != 0 && !(s->gear == -1 && fabsf(s->vx) > 2.0f))
+    else if (s->ped.running && s->gear != 0)
     {
         clutch_target = 1.0f;
     }
     s->clutch_eng += (clutch_target - s->clutch_eng) * (1.0f - expf(-dt / 0.05f));
 
-    /* 发动机转速（变矩器语义：接合时跟踪轮速折算，上限 = 升挡点；未接合时油门自由转速） */
+    /* 发动机转速（变矩器语义）：挂挡时 = 轮速折算转速，下限为失速转速（低速/打滑时泵轮带着
+     * 油门空转），上限为红线；咬地后完全跟随轮速，换挡切断扭矩时同样跟随新挡位轮速
+     * （自动挡换挡转速是下掉而不是轰上去）。空挡时油门自由转速。 */
     float mean_omega = (s->wx[driven[0]] + s->wx[driven[1]]) * 0.5f;
     float wheel_derived_rpm = fabsf(mean_omega) * (60.0f / TWO_PI) * ratio * c->final_drive;
     float rpm_target;
-    if (s->gear != 0 && s->clutch_eng > 0.5f)
+    if (s->gear != 0)
     {
-        /* 上限比升挡点多 150 rpm：滤波转速从下方逼近目标值，恰好封顶永远越不过升挡线 */
-        rpm_target = fmaxf(c->idle_rpm, fminf(wheel_derived_rpm, c->shift_up_rpm + 150.0f));
-        rpm_target = fmaxf(rpm_target, c->idle_rpm + s->ped.throttle * (c->shift_up_rpm - c->idle_rpm));
+        float stall_rpm = c->idle_rpm + STALL_FRACTION * (c->shift_up_rpm - c->idle_rpm);
+        float stall_floor = c->idle_rpm + s->ped.throttle * (stall_rpm - c->idle_rpm);
+        rpm_target = Clamp(wheel_derived_rpm, stall_floor, c->rpm_limit);
     }
     else
     {
@@ -239,22 +245,31 @@ int veh_model_step(void *state)
     {
         rpm_target = fmaxf(rpm_target, 250.0f);
     }
-    /* rpm_target 单位是 RPM，we 是 rad/s，必须先换算再滤波 */
-    s->we += (rpm_target * RPM_TO_RAD - s->we) * (1.0f - expf(-dt / 0.15f));
+    /* rpm_target 单位是 RPM，we 是 rad/s，必须先换算再滤波；咬合后发动机与轮子机械锁定，滞后很小 */
+    s->we += (rpm_target * RPM_TO_RAD - s->we) * (1.0f - expf(-dt / 0.06f));
     s->we = Clamp(s->we, 0.0f, c->rpm_limit * RPM_TO_RAD);
 
-    /* 自动换挡（打滑时禁止升挡） */
+    /* 自动换挡（打滑时暂缓升挡：烧胎时输出轴转速虚高，不抑制会 1-2 挡来回跳） */
     float rpm_now = s->we / RPM_TO_RAD;
     if (s->ped.auto_gearbox && s->clutch_timer <= 0.0f)
     {
-        if (s->gear == 0 && s->ped.running && (s->ped.throttle > 0.05f || rpm_now > c->idle_rpm + 400.0f))
+        if (s->gear == -1)
         {
+            /* 自动模式不提供倒挡：从手动的 R 切回自动时先回空挡，否则卡在 R 上出不来。
+             * 带一个换挡计时：刚离开 R 时发动机转速还在回落，高于"怠速+400"会被误判成要挂挡 */
+            s->gear = 0;
+            s->clutch_timer = 0.12f;
+        }
+        else if (s->gear == 0 && s->ped.running && s->vx >= -1.0f
+                 && (s->ped.throttle > 0.05f || rpm_now > c->idle_rpm + 400.0f))
+        {
+            /* 还在倒退时不挂前进挡，与手动换挡的互锁一致 */
             s->gear = 1;
             s->clutch_timer = 0.10f;
         }
         else if (s->clutch_eng > 0.5f)
         {
-            /* 升降挡看轮端折算转速：离合过渡期发动机自由轰油，其转速不代表车速 */
+            /* 升降挡看轮端折算转速（= 变速箱输出轴转速），不看发动机转速 */
             if (s->gear >= 1 && wheel_derived_rpm >= c->shift_up_rpm && s->gear < VEH_MODEL_GEAR_COUNT
                 && s->slip_out < 0.3f)
             {
@@ -272,7 +287,9 @@ int veh_model_step(void *state)
     {
         int next = s->gear + s->ped.gear_request;
         next = next < -1 ? -1 : (next > VEH_MODEL_GEAR_COUNT ? VEH_MODEL_GEAR_COUNT : next);
-        if (next != s->gear)
+        /* 换挡互锁：还在往前走就挂不进倒挡，还在倒退就挂不进前进挡（空挡随时可挂） */
+        int allowed = (next == -1) ? (s->vx <= 1.0f) : ((next >= 1) ? (s->vx >= -1.0f) : 1);
+        if (next != s->gear && allowed)
         {
             s->gear = next;
             s->clutch_timer = 0.12f;
@@ -280,18 +297,23 @@ int veh_model_step(void *state)
     }
     s->ped.gear_request = 0;
 
-    /* 垂向载荷：静态分配 + 准静态载荷转移 */
+    /* 垂向载荷：静态分配 + 准静态载荷转移。d_long/d_lat 都是全车总转移量，分到前/后（左/右）
+     * 两个接地点各一半。每个轴上转移量守恒——外侧只接收内侧让出的载荷（内侧最多卸到空载）；
+     * 否则内侧被钳在下限的同时外侧凭空增载，侧向加速度会突破 μ·g */
     float fz[VEH_MODEL_WHEELS];
     float static_front = c->mass_sprung * GRAV * (c->b / (c->a + c->b)) * 0.5f;
     float static_rear = c->mass_sprung * GRAV * (c->a / (c->a + c->b)) * 0.5f;
     float d_long = -m_total * s->ax_s * c->cg_height / (c->a + c->b);
     float d_lat = -m_total * s->ay_s * c->cg_height / c->track_width;
+    float f_uns = c->mass_unsprung * GRAV;
+    d_long = Clamp(d_long, -(static_front - FZ_MIN) * 2.0f, (static_rear - FZ_MIN) * 2.0f);
+    float axle[2] = {static_front + d_long * 0.5f, static_rear - d_long * 0.5f};
     for (int i = 0; i < VEH_MODEL_WHEELS; ++i)
     {
-        float stat = (i < 2) ? static_front : static_rear;
-        float dtransfer = (i < 2 ? d_long : -d_long) + (i == 0 || i == 2 ? d_lat : -d_lat);
-        fz[i] = Clamp(stat + dtransfer + c->mass_unsprung * GRAV,
-                      30.0f, 2.5f * stat + 3.0f * c->mass_unsprung * GRAV);
+        /* 横向转移前后轴各担一半（前后悬架侧倾刚度相同） */
+        float avail = axle[i < 2 ? 0 : 1] - FZ_MIN;
+        float d_pair = Clamp(d_lat * 0.5f, -avail, avail);
+        fz[i] = axle[i < 2 ? 0 : 1] + ((i == 0 || i == 2) ? d_pair : -d_pair) + f_uns;
         s->fz_out[i] = fz[i];
     }
 
@@ -304,11 +326,17 @@ int veh_model_step(void *state)
     float slip_util = 0.0f;
     for (int i = 0; i < VEH_MODEL_WHEELS; ++i)
     {
+        /* 轮心速度转到车轮坐标系，纵向滑移率与侧偏角按轮平面的速度分量算。
+         * 车身系近似式 v_lat/v_long − tanδ 在原地和低速时退化成 −tanδ，停车打方向会凭空产生侧偏角 */
         float v_long = s->vx - s->r * y_arm[i];
         float v_lat = s->vy + s->r * x_arm[i];
         float vl = fabsf(v_long);
-        float kappa_k = (c->wheel_radius * s->wx[i] - v_long) / fmaxf(vl, LOW_SPEED_REF);
-        float ta = (v_lat / fmaxf(vl, LOW_SPEED_REF)) - tanf(delta[i]);
+        float cd_i = cosf(delta[i]), sd_i = sinf(delta[i]);
+        float v_xw = v_long * cd_i + v_lat * sd_i;
+        float v_yw = v_lat * cd_i - v_long * sd_i;
+        float vx_ref = fmaxf(fabsf(v_xw), LOW_SPEED_REF);
+        float kappa_k = (c->wheel_radius * s->wx[i] - v_xw) / vx_ref;
+        float ta = v_yw / vx_ref;
         s->kappa_f[i] += (kappa_k - s->kappa_f[i]) * tire_relax;
         s->alpha_f[i] += (ta - s->alpha_f[i]) * tire_relax;
         veh_tire_mf_forces(s->kappa_f[i], s->alpha_f[i], fz[i], mu,
@@ -317,10 +345,11 @@ int veh_model_step(void *state)
                            &fx_w[i], &fy_w[i]);
         float lat_damp = Clamp01(vl / 1.0f);
         fy_w[i] *= lat_damp;
+        /* slip = 联合滑移利用率：归一滑移 σ = max(|κ|/κ峰, |tanα|/α峰)。MF 曲线很硬，
+         * σ=0.4 时轮胎力已达峰值的 99%——所以 σ 升过 0.4 就等于处于附着极限 */
         float sigma = fmaxf(fabsf(s->kappa_f[i]) / c->peak_slip_ratio,
                             fabsf(s->alpha_f[i]) / c->peak_slip_angle_rad);
-        float skid = Clamp01((sigma - 1.0f) / 8.0f); /* σ=1(峰)→0，σ=9(深滑)→1 */
-        slip_util = fmaxf(slip_util, skid);
+        slip_util = fmaxf(slip_util, sigma);
     }
     s->slip_out = Clamp01(slip_util);
 
@@ -380,7 +409,14 @@ int veh_model_step(void *state)
         t_engine = 0.0f;
     }
     float t_drive_wheel = t_engine * ratio * c->final_drive * 0.5f * gb_dir;
+    /* 离合接合时动力链刚性耦合：发动机惯量按 (变速比×主减速比)² 折算到轮端，均分到两个驱动轮。
+     * 没有它，烧胎时轮速 0.2 s 就顶到红线；真实动力链的旋转惯量让烧胎转速是"拉"上去的 */
+    float inertia_refl = c->Ie * ratio * ratio * c->final_drive * c->final_drive * 0.5f;
     const float wx_cap = 300.0f;
+    /* 挂挡时驱动轮与发动机转速耦合：不得超过红线对应的轮速（到顶即断油），
+     * 否则打滑时轮速会一路飙升到机械上限，车追不上就永远在烧胎 */
+    const float wx_drive_cap = (s->gear != 0) ? c->rpm_limit * RPM_TO_RAD / (ratio * c->final_drive)
+                                              : wx_cap;
     float t_brake[VEH_MODEL_WHEELS] = {
         s->ped.brake * c->brake_torque_front,
         s->ped.brake * c->brake_torque_front,
@@ -391,12 +427,15 @@ int veh_model_step(void *state)
     {
         float t_drive = (i == driven[0] || i == driven[1]) ? t_drive_wheel : 0.0f;
         float tb = t_brake[i] * ((s->wx[i] > 0.5f) ? 1.0f : (s->wx[i] < -0.5f ? -1.0f : 0.0f));
-        s->wx[i] += ((t_drive - tb - fx_w[i] * c->wheel_radius) / c->Iw) * dt;
+        int is_driven = (i == driven[0] || i == driven[1]);
+        float iw_eff = c->Iw + (is_driven ? s->clutch_eng * inertia_refl : 0.0f);
+        s->wx[i] += ((t_drive - tb - fx_w[i] * c->wheel_radius) / iw_eff) * dt;
         if (s->ped.brake > 0.5f && tb != 0.0f && s->wx[i] * ((tb > 0.0f) ? 1.0f : -1.0f) < 0.0f)
         {
             s->wx[i] = 0.0f;
         }
-        s->wx[i] = Clamp(s->wx[i], -wx_cap, wx_cap);
+        float cap = is_driven ? wx_drive_cap : wx_cap;
+        s->wx[i] = Clamp(s->wx[i], -cap, cap);
         Sanitize(&s->wx[i]);
     }
     if (s->gear >= 1)
@@ -410,6 +449,8 @@ int veh_model_step(void *state)
     Sanitize(&s->vy);
     Sanitize(&s->r);
     Sanitize(&s->we);
+    Sanitize(&s->ax_s);
+    Sanitize(&s->ay_s);
     s->vx = Clamp(s->vx, -15.0f, 120.0f);
     s->r = Clamp(s->r, -2.0f, 2.0f);
     s->we = Clamp(s->we, 0.0f, c->rpm_limit * RPM_TO_RAD);

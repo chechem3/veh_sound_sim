@@ -113,7 +113,8 @@ typedef struct VehModelPedals
     float throttle; /* 0~1（宿主已钳位，核心再钳一次） */
     float brake;    /* 0~1 */
     float steer;    /* -1~1，正 = 左转 */
-    int gear_request;   /* +1 升挡 / -1 降挡 / 0 无（手动模式生效） */
+    int gear_request;  /* 手动换挡请求 +1/−1/0：单步有效，模型消费后不回写，宿主发出后须自行清零。
+                          互锁：车速 > 1 m/s 挂不进倒挡，< −1 m/s 挂不进前进挡 */   /* +1 升挡 / -1 降挡 / 0 无（手动模式生效） */
     bool auto_gearbox;  /* true = 自动挡 */
     int surface;        /* VehModelSurface */
     bool running;       /* 发动机运转 */
@@ -124,21 +125,24 @@ typedef struct VehModelOut
 {
     float rpm;        /* 发动机转速 */
     float speed_kmh;  /* 车速（vx×3.6，倒车为负） */
-    float slip;       /* 滑移利用率 0~1：按滑动摩擦水平归一（抱死/深滑 = 1.0），喂给声音核心 */
+    float slip;       /* 联合滑移利用率 0~1：各轮归一滑移 σ=max(|κ|/κ峰, |tanα|/α峰) 的最大值；
+                         ≥0.4 即处于附着极限，抱死/烧胎/侧滑 = 1.0。喂给声音核心 */
     float lateral_g;  /* 车身侧向加速度 / g */
     float yaw_rate;   /* 横摆角速度 rad/s（正 = 左转） */
     float wx[VEH_MODEL_WHEELS]; /* 各轮旋转角速度 rad/s（滑胎声调制用） */
     float fz[VEH_MODEL_WHEELS]; /* 各轮垂向载荷 N（调试与验证用） */
-    int gear;         /* -1=R，0=N，1..4 */
+    int gear;         /* -1=R，0=N，1..VEH_MODEL_GEAR_COUNT */
     bool clutch_engaged;
     bool running;
 } VehModelOut;
 
-/* 状态由宿主按字节数分配；所有访问走函数。0 成功，<0 参数非法。 */
+/* 状态由宿主按字节数分配；所有访问走函数。0 成功，<0 参数非法。
+ * veh_model_init 校验 config：非法时返回 <0，且不改动状态缓冲里已有的内容。
+ * veh_model_step 推进一个 VEH_MODEL_DT；未经成功 init 的状态返回 -1，不推进。 */
 VEH_MODEL_API int veh_model_state_bytes(void);
 VEH_MODEL_API int veh_model_init(void *state, const VehModelConfig *cfg);
 VEH_MODEL_API int veh_model_set_pedals(void *state, const VehModelPedals *pedals);
-VEH_MODEL_API int veh_model_step(void *state); /* 推进一个 VEH_MODEL_DT */
+VEH_MODEL_API int veh_model_step(void *state);
 VEH_MODEL_API void veh_model_out(const void *state, VehModelOut *out);
 VEH_MODEL_API int veh_model_last_fault(void *state);
 

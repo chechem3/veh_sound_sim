@@ -45,7 +45,7 @@ static VehModelConfig default_config(void)
     c.final_drive = 3.9f;
     c.Ie = 0.25f;
     c.clutch_capacity = 350.0f;
-    c.max_torque = 220.0f;
+    c.max_torque = 320.0f;
     c.idle_rpm = 900.0f;
     c.shift_up_rpm = 5600.0f;
     c.shift_down_rpm = 1800.0f;
@@ -137,6 +137,54 @@ int main(void)
         c.mu_scale[VEH_MODEL_SURFACE_ICE] = 0.0f;
         CHECK(veh_model_init(buf, &c) < 0, "non-positive mu rejected");
 
+        /* 被拒绝的 init 不改动已运行的状态：buf 经历了 4 次拒绝，之后与从未被拒绝的孪生状态逐位一致 */
+        c = default_config();
+        unsigned char *twin = (unsigned char *)calloc((size_t)veh_model_state_bytes(), 1);
+        CHECK(veh_model_init(twin, &c) == 0, "twin init ok");
+        VehModelPedals p;
+        VehModelOut oa, ob;
+        /* 清掉填充字节：veh_model_out 不写它们，栈上的不确定内容会干扰逐位比较 */
+        memset(&oa, 0, sizeof(oa));
+        memset(&ob, 0, sizeof(ob));
+        int mismatch = 0;
+        for (int i = 0; i < 600; ++i)
+        {
+            set_pedals(&p, i < 400 ? 1.0f : 0.4f, 0.0f, i >= 300 ? 0.3f : 0.0f);
+            veh_model_set_pedals(buf, &p);
+            veh_model_set_pedals(twin, &p);
+            veh_model_step(buf);
+            veh_model_step(twin);
+            veh_model_out(buf, &oa);
+            veh_model_out(twin, &ob);
+            if (memcmp(&oa, &ob, sizeof(oa)) != 0)
+            {
+                mismatch = 1;
+            }
+        }
+        CHECK(mismatch == 0, "rejected init leaves a running state untouched");
+
+        /* 从未成功 init 的状态：step 被拒绝，输出保持静止 */
+        unsigned char *fresh = (unsigned char *)calloc((size_t)veh_model_state_bytes(), 1);
+        c.mass_sprung = 0.0f;
+        CHECK(veh_model_init(fresh, &c) < 0, "mass_sprung=0 rejected on fresh buffer");
+        set_pedals(&p, 1.0f, 0.0f, 0.0f);
+        int refused = 1;
+        for (int i = 0; i < 100; ++i)
+        {
+            veh_model_set_pedals(fresh, &p);
+            if (veh_model_step(fresh) >= 0)
+            {
+                refused = 0;
+            }
+        }
+        VehModelOut rest;
+        memset(&rest, 0, sizeof(rest));
+        veh_model_out(fresh, &rest);
+        CHECK(refused, "step on a never-initialized state is refused");
+        CHECK(rest.rpm == 0.0f && rest.speed_kmh == 0.0f && rest.slip == 0.0f,
+              "never-initialized state stays at rest");
+        free(fresh);
+        free(twin);
         free(buf);
     }
 
@@ -219,6 +267,102 @@ int main(void)
         CHECK(lat_peak > 0.12f, "steering generates lateral acceleration");
         CHECK(out.fz[1] + out.fz[3] > out.fz[0] + out.fz[2],
               "left turn loads the right wheels");
+
+        free(buf);
+    }
+
+    /* ---- 手动换挡、倒挡与互锁 ---- */
+    {
+        unsigned char *buf = (unsigned char *)calloc((size_t)veh_model_state_bytes(), 1);
+        VehModelConfig c = default_config();
+        veh_model_init(buf, &c);
+        VehModelPedals p;
+        VehModelOut out;
+
+        /* 前进中（> 1 m/s）手动挂不进倒挡：gear_request 是相对请求，1 挡降一次到 N（允许），
+         * 再降一次才是 R——这一步被拒绝，挡位停在 N */
+        set_pedals(&p, 1.0f, 0.0f, 0.0f);
+        for (int i = 0; i < 2000; ++i)
+        {
+            veh_model_set_pedals(buf, &p);
+            veh_model_step(buf);
+        }
+        p.auto_gearbox = false;
+        p.throttle = 0.0f;
+        p.gear_request = -1;
+        veh_model_set_pedals(buf, &p);
+        veh_model_step(buf);
+        p.gear_request = 0;
+        for (int i = 0; i < 200; ++i)
+        {
+            veh_model_set_pedals(buf, &p);
+            veh_model_step(buf);
+        }
+        p.gear_request = -1;
+        veh_model_set_pedals(buf, &p);
+        veh_model_step(buf);
+        veh_model_out(buf, &out);
+        CHECK(out.speed_kmh > 3.6f && out.gear == 0, "reverse refused while moving forward");
+
+        /* 静止可挂倒挡，并能倒车加速 */
+        veh_model_init(buf, &c);
+        set_pedals(&p, 0.0f, 0.0f, 0.0f);
+        p.auto_gearbox = false;
+        p.gear_request = -1;
+        veh_model_set_pedals(buf, &p);
+        veh_model_step(buf);
+        veh_model_out(buf, &out);
+        CHECK(out.gear == -1, "reverse engages at standstill");
+        p.gear_request = 0;
+        p.throttle = 0.5f;
+        for (int i = 0; i < 2000; ++i)
+        {
+            veh_model_set_pedals(buf, &p);
+            veh_model_step(buf);
+        }
+        veh_model_out(buf, &out);
+        CHECK(out.speed_kmh < -10.0f, "reverse accelerates backward");
+
+        /* 切回自动：从 R 回空挡（自动模式不提供倒挡，否则卡在 R 上出不来） */
+        p.throttle = 0.0f;
+        p.auto_gearbox = true;
+        for (int i = 0; i < 200; ++i)
+        {
+            veh_model_set_pedals(buf, &p);
+            veh_model_step(buf);
+        }
+        veh_model_out(buf, &out);
+        CHECK(out.gear == 0, "auto mode takes over from reverse into neutral");
+
+        /* 倒车中（< −1 m/s）：R→N 允许，N→前进挡拒绝（每次换挡后离合切换计时 0.12 s，请求要等它走完） */
+        p.auto_gearbox = false;
+        p.gear_request = -1;
+        veh_model_set_pedals(buf, &p);
+        veh_model_step(buf);
+        p.gear_request = 0;
+        for (int i = 0; i < 200; ++i)
+        {
+            veh_model_set_pedals(buf, &p);
+            veh_model_step(buf);
+        }
+        veh_model_out(buf, &out);
+        CHECK(out.gear == -1, "reverse re-engages while reversing");
+        p.gear_request = 1;
+        veh_model_set_pedals(buf, &p);
+        veh_model_step(buf);
+        veh_model_out(buf, &out);
+        CHECK(out.gear == 0 && out.speed_kmh < -3.6f, "neutral selectable while reversing");
+        p.gear_request = 0;
+        for (int i = 0; i < 200; ++i)
+        {
+            veh_model_set_pedals(buf, &p);
+            veh_model_step(buf);
+        }
+        p.gear_request = 1;
+        veh_model_set_pedals(buf, &p);
+        veh_model_step(buf);
+        veh_model_out(buf, &out);
+        CHECK(out.gear == 0 && out.speed_kmh < -3.6f, "forward gear refused while reversing");
 
         free(buf);
     }
