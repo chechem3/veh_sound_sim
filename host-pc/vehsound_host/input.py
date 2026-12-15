@@ -8,17 +8,24 @@ import csv
 import sys
 import time
 
-from .binding import VehSoundInput, SURFACES
+from .binding import VehModelPedals, VehSoundInput, VEH_MODEL_DT, SURFACES
 
 if sys.platform == "win32":
     import msvcrt
 
 RPM_IDLE = 900.0
-RPM_RISE_SECONDS = 0.25  # 转速一阶滞后时间常数
+RPM_RISE_SECONDS = 0.25  # 转速一阶滞后时间常数（SliderInput 占位模型用）
 
 
 def _clamp01(value):
     return max(0.0, min(1.0, value))
+
+
+def _key_held(vk):
+    """Windows 异步键位查询（按住即生效），非 Windows 一律返回 False。"""
+    if sys.platform != "win32":
+        return False
+    return bool(ctypes.windll.user32.GetAsyncKeyState(vk) & 0x8000)
 
 
 class InputSource:
@@ -156,5 +163,117 @@ class ScriptedInput(InputSource):
             grass=False,
             running=True,
             cranking=False,
+            stall=0.0,
+        )
+
+
+class ModelInput(InputSource):
+    """车辆模型输入源（默认）：键盘踏板/转向 → veh_model 1 ms 步进 → VehSoundInput。
+
+    键位：W/S 油门、X/Z 刹车、A/D（或 ←/→）转向、Q/E 升降挡、T 自动/手动、
+    G 路面循环、R 着火、B 起动机、Esc 退出。转速与滑移来自模型，不再手动给。
+    """
+
+    _VK = {"w": 0x57, "s": 0x53, "x": 0x58, "z": 0x5A, "a": 0x41, "d": 0x44,
+           "q": 0x51, "e": 0x45, "t": 0x54, "g": 0x47, "r": 0x52, "b": 0x42,
+           "esc": 0x1B, "left": 0x25, "right": 0x27}
+
+    def __init__(self, model_core, max_rpm=7200.0):
+        self.m = model_core
+        self._ped = VehModelPedals()
+        self.throttle = 0.0
+        self.brake = 0.0
+        self.steer = 0.0
+        self.surface = 0
+        self.running = False
+        self.cranking = False
+        self.auto_gearbox = True
+        self.quit_requested = False
+        self.rpm = 0.0
+        self.speed_kmh = 0.0
+        self.slip = 0.0
+        self.gear = 0
+        self._gear_pending = 0
+        self._acc = 0.0
+        self._max_rpm = max_rpm
+        self._last_poll = time.perf_counter()
+
+    def poll_keys(self, dt: float):
+        """界面线程调用：连续键位状态 → 踏板值。"""
+        dt = min(max(dt, 1e-4), 0.1)
+        k = self._VK
+        if _key_held(k["w"]):
+            self.throttle = _clamp01(self.throttle + 0.55 * dt)
+        if _key_held(k["s"]):
+            self.throttle = _clamp01(self.throttle - 0.55 * dt)
+        if _key_held(k["x"]):
+            self.brake = _clamp01(self.brake + 0.8 * dt)
+        if _key_held(k["z"]):
+            self.brake = _clamp01(self.brake - 0.8 * dt)
+        left = _key_held(k["a"]) or _key_held(k["left"])
+        right = _key_held(k["d"]) or _key_held(k["right"])
+        if left and not right:
+            self.steer = max(-1.0, self.steer - 1.4 * dt)
+        elif right and not left:
+            self.steer = min(1.0, self.steer + 1.4 * dt)
+        else:
+            # 回正
+            self.steer -= self.steer * min(1.0, dt / 0.15)
+        if _key_held(k["q"]) and not self.auto_gearbox:
+            self._gear_pending = -1
+        if _key_held(k["e"]) and not self.auto_gearbox:
+            self._gear_pending = 1
+        if _key_held(k["t"]):
+            self.auto_gearbox = not self.auto_gearbox
+            while _key_held(k["t"]):
+                time.sleep(0.01)
+        if _key_held(k["g"]):
+            self.surface = (self.surface + 1) % len(SURFACES)
+            while _key_held(k["g"]):
+                time.sleep(0.01)
+        if _key_held(k["r"]):
+            self.running = not self.running
+            while _key_held(k["r"]):
+                time.sleep(0.01)
+        if _key_held(k["b"]):
+            self.cranking = not self.cranking
+            while _key_held(k["b"]):
+                time.sleep(0.01)
+        if _key_held(k["esc"]):
+            self.quit_requested = True
+
+    def read(self, dt: float) -> VehSoundInput:
+        """音频回调调用：按 1 ms 固定步长推进模型，返回组装好的 VehSoundInput。"""
+        self._acc += min(max(dt, 1e-4), 0.1)
+        steps = 0
+        while self._acc >= VEH_MODEL_DT and steps < 40:
+            self._ped.throttle = self.throttle
+            self._ped.brake = self.brake
+            self._ped.steer = self.steer
+            self._ped.gear_request = self._gear_pending
+            self._ped.auto_gearbox = self.auto_gearbox
+            self._ped.surface = self.surface
+            self._ped.running = self.running
+            self._ped.cranking = self.cranking
+            self.m.set_pedals(self._ped)
+            self.m.step()
+            self._gear_pending = 0
+            self._acc -= VEH_MODEL_DT
+            steps += 1
+        out = self.m.read_out()
+        self.rpm = out.rpm
+        self.speed_kmh = out.speed_kmh
+        self.slip = out.slip
+        self.gear = out.gear
+        return VehSoundInput(
+            rpm=out.rpm,
+            throttle=self.throttle,
+            speed=out.speed_kmh,
+            slip=out.slip,
+            slip_angle=0.0,
+            surface=self.surface,
+            grass=SURFACES[self.surface] in ("dirt", "gravel", "grass"),
+            running=out.running,
+            cranking=self.cranking and self.rpm < RPM_IDLE,
             stall=0.0,
         )

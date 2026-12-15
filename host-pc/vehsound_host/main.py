@@ -1,11 +1,12 @@
-"""主入口：把 核心DLL + 采样 + preset + 输入 + 音频流 + 界面 串起来。
+"""主入口：把 模型DLL + 声音DLL + 采样 + preset + 输入 + 音频流 + 界面 串起来。
 
 用法（在 host-pc 目录下）：
-    .venv 的 python -m vehsound_host                # 键盘交互
-    python -m vehsound_host --seconds 60           # 脚本化跑 60 秒（AC7 用）
+    .venv 的 python -m vehsound_host                # 键盘驾驶（默认，车辆模型驱动）
+    python -m vehsound_host --seconds 60           # 脚本化跑 60 秒（AC5 用）
     python -m vehsound_host --input replay --replay-file x.csv
 """
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -14,11 +15,15 @@ import numpy as np
 import soundfile as sf
 
 from .audio import AudioOutput
-from .binding import VehSoundCore, preset_from_file, default_preset, VEH_SOUND_FORMAT_VERSION
-from .input import SliderInput, ReplayInput, ScriptedInput
+from .binding import (
+    VehSoundCore, preset_from_file, default_preset, VEH_SOUND_FORMAT_VERSION,
+    VehModelCore, vehicle_model_default_config,
+)
+from .input import SliderInput, ReplayInput, ScriptedInput, ModelInput
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_DLL = REPO_ROOT / "build" / "Release" / "veh_sound.dll"
+DEFAULT_DLL = REPO_ROOT / "build" / "synth-core" / "Release" / "veh_sound.dll"
+DEFAULT_MODEL_DLL = REPO_ROOT / "build" / "vehicle-model" / "Release" / "veh_model.dll"
 DEFAULT_PRESET = Path(__file__).resolve().parent.parent / "presets" / "default.json"
 DEFAULT_SAMPLE = REPO_ROOT / "assets" / "tires_squal_loop.wav"
 TARGET_RATE = 44100
@@ -57,9 +62,10 @@ def json_error():
 def build_argument_parser():
     parser = argparse.ArgumentParser(description="车辆声音模拟 PC 主机")
     parser.add_argument("--dll", type=Path, default=DEFAULT_DLL, help="veh_sound.dll 路径")
+    parser.add_argument("--model-dll", type=Path, default=DEFAULT_MODEL_DLL, help="veh_model.dll 路径")
     parser.add_argument("--preset", type=Path, default=DEFAULT_PRESET, help="preset JSON 路径")
     parser.add_argument("--sample", type=Path, default=DEFAULT_SAMPLE, help="滑胎采样路径")
-    parser.add_argument("--input", choices=["slider", "replay", "scripted"], default="slider")
+    parser.add_argument("--input", choices=["model", "slider", "replay", "scripted"], default="model")
     parser.add_argument("--replay-file", type=Path, default=None)
     parser.add_argument("--seconds", type=float, default=0.0, help=">0 时跑固定秒数后退出")
     parser.add_argument("--blocksize", type=int, default=256)
@@ -71,42 +77,57 @@ def main(argv=None):
     if not args.dll.exists():
         print(f"找不到 {args.dll}；先构建 synth-core（项目根 _build.bat 或 cmake 命令）", file=sys.stderr)
         return 2
+    if args.input == "model" and not args.model_dll.exists():
+        print(f"找不到 {args.model_dll}；先构建 vehicle-model（同上）", file=sys.stderr)
+        return 2
 
-    core = VehSoundCore(args.dll)
-    core.set_skid_sample(load_skid_sample(args.sample))
+    sound = VehSoundCore(args.dll)
+    sound.set_skid_sample(load_skid_sample(args.sample))
 
     preset = load_preset(args.preset)
-    rc = core.set_preset(preset)
+    rc = sound.set_preset(preset)
     if rc != 0:
         print(f"[警告] preset 被核心拒绝（rc={rc}），回退缺省 preset", file=sys.stderr)
-        core.set_preset(default_preset())
+        sound.set_preset(default_preset())
 
-    if args.input == "slider":
+    if args.input == "model":
+        model = VehModelCore(args.model_dll)
+        if model.init(vehicle_model_default_config()) != 0:
+            print("车辆模型初始化失败", file=sys.stderr)
+            return 2
+        source = ModelInput(model, max_rpm=preset.rpm_limit)
+        help_text = "W/S 油门  X/Z 刹车  A/D 转向  Q/E 挡位  T 自动/手动  G 路面  R 着火  B 起动机  Esc 退出"
+    elif args.input == "slider":
         source = SliderInput(rpm_limit=preset.rpm_limit)
+        help_text = "W/S 油门  X/Z 滑移  G 路面  R 着火  B 起动机  Q 退出"
     elif args.input == "replay":
         if args.replay_file is None:
             print("--input replay 需要 --replay-file", file=sys.stderr)
             return 2
         source = ReplayInput(args.replay_file)
+        help_text = "回放中……"
     else:
         source = ScriptedInput()
+        help_text = "脚本化输入运行中……"
 
-    audio = AudioOutput(core, source, blocksize=args.blocksize)
+    audio = AudioOutput(sound, source, blocksize=args.blocksize)
     audio.start()
-    print(f"已启动：{args.dll.name} | preset {args.preset.name} | 采样率 {TARGET_RATE} | 块 {args.blocksize}")
+    print(f"已启动：{args.dll.name} + {args.model_dll.name} | preset {args.preset.name} | "
+          f"输入 {args.input} | 采样率 {TARGET_RATE} | 块 {args.blocksize}")
+    print(help_text)
     try:
         if args.seconds > 0:
             deadline = time.perf_counter() + args.seconds
             while time.perf_counter() < deadline:
-                if sys.platform == "win32" and args.input == "slider":
-                    source.poll_keys()
+                if sys.platform == "win32" and hasattr(source, "poll_keys"):
+                    source.poll_keys(0.05)
                 if getattr(source, "quit_requested", False):
                     break
                 time.sleep(0.05)
         else:
             from .ui import run_loop
 
-            run_loop(audio, source, core)
+            run_loop(audio, source, sound, help_text=help_text)
     finally:
         audio.stop()
     print(
