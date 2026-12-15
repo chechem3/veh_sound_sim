@@ -1,14 +1,14 @@
 ---
 title: 车辆声音模拟（引擎声浪与轮胎声）开发
 summary: 可移植 C 合成核心 + PC 主机先行调试，引擎声浪基于公有领域 gj26-cs，轮胎声用采样加滑移调制，为 ESP32 播放做好移植约束
-status: Locked         # Idea / Draft / Locked / Done
+status: Done          # Idea / Draft / Locked / Done
 class: L               # S / M / L
 type:                  # research（研究类，走 gsw-research）或留空（实现类）
 language: zh
 packages: [synth-core, host-pc, assets]
 requirements: []
 tracker: pending
-mr:                    # gsw-ship 开完 MR/PR 后填链接
+mr: 无 MR/PR（使用者批准直接合并推送 main，合并头 f602e7e）  # gsw-ship 开完 MR/PR 后填链接
 ---
 
 ## Why
@@ -259,3 +259,12 @@ AC2、AC3、AC4 由 `host-pc/tools` 的脚本自动判定；AC5、AC7 含主观�
 9. ESP32 实机移植、参数化气缸数/排气共振：不在本期，评审通过后另开计划。
 
 ## Result
+
+2026-12-15 完成（经 gsw-ship）。AC1~AC8 全部通过（合并前全量复跑）：MSVC 构建零错误、
+点火频率 100.00 Hz 误差 0.00%、滑胎增益曲线单调、输入拒绝与故障位正确、延迟 22.0 ms、
+可移植静态检查 0 命中、60 秒稳定性零 underrun、preset 热切换与回退正常。
+实现报告：`doc/plans/records/20261213_vehicle_sound_sim_plan/implementation.md`（含偏差记录：
+AC6 grep 口径、采样许可 CC0→CC-BY 3.0 修正、48k 设备适配的 44.1k→48k 流式重采样）。
+main 合并头 `f602e7e`（快进，含 7 组工况试听渲染工具），功能分支已删除。
+遗留：AC5 主观听感待试听、步骤 8 轻量车辆模型与 Open-Car-Dynamics 接入、D2 参数化阶段、
+ESP32 移植——均另开计划。
