@@ -2,127 +2,206 @@
 
 - 分支：`feature/pending-vehicle-model`（自 `main` @ `1feaa16` 切出，已推送远端）
 - 计划：`doc/plans/records/20261215_vehicle_model.md`（Locked）
-- 日期：2026-12-16
-- 结论：**七条验收检查全部通过**（AC1~AC7）。独立 C 车辆动力学库 `vehicle-model`
-  （10 自由度 + Pacejka 联合滑移轮胎 + 变矩器式动力链）可用，物理冒烟/确定性/实时性
-  全部达标；PC 主机默认改为模型驱动，试听 WAV 已重渲（换挡锯齿与转弯啸叫为模型自然涌现）。
+- 日期：2026-12-16（同日修订：第一版交付经复验发现多处问题，本报告对应修订后的实现）
+- 结论：**七条验收检查（AC1~AC7）在最终构建上全部通过**。独立 C 车辆动力学库 `vehicle-model`
+  （平面 3 自由度车身 + 四轮旋转 + Pacejka 联合滑移轮胎 + 动力链）可用，PC 主机默认由模型驱动。
+  **但实现与计划的三条已确认决策（D5、D2/D9、D3 的一部分）不一致**，详见"与计划的偏差"，
+  需要使用者在合并前拍板：接受现状并修订计划文字，或另开计划按原决策补齐。
+  听感与真实按键操作没有验证到，见"没有验证到的"。
 
 ## 做了什么
 
-一句话：按计划实现了"独立 C 库（veh_model.dll：平面 3 自由度车身 + 悬垂/俯仰/侧倾观测器 +
-四轮旋转 + 发动机转速，Pacejka MF 轮胎带松弛长度滤波，变矩器式离合 + 自动变速箱）+
-ctypes 绑定 + ModelInput 键盘驾驶（默认输入源）"，并把全部验收做成了可重复执行的验证工具。
+一句话：实现了独立 C 库 `veh_model.dll`（固定 1 ms 步长、确定性、无堆分配），键盘踏板经
+`ModelInput` 驱动模型，模型输出组装成 `VehSoundInput` 喂给已有的声音核心；计划的七条验收
+检查都做成了可重复执行的工具，断言里带实测值。
 
-| 验收 | 结果 | 证据 |
+| 验收 | 结果 | 证据（最终构建上的实测值） |
 |---|---|---|
-| AC1 构建 | **通过** | `_build.bat`：0 错误 0 警告（修掉了 4 处 C4244），`model_smoke` Passed |
-| AC2 物理合理性 | **通过** | `verify_model_physics.py` 9/9：起步打滑峰值>0.3、2s 32.6 km/h、自动升挡 3 次、换挡前转速≥5500、抱死 slip≥0.9、制动 90→6 km/h、侧向加速度、左转载荷右移、冰面平均滑移 0.850 vs 沥青 0.000 |
-| AC3 确定性 | **通过** | C 测试两份状态 3000 步 `memcmp` 逐位相同；Python 5000 步 0 不一致（`verify_model_determinism.py`） |
-| AC4 config 校验 | **通过** | format_version=99、mass_sprung=0、负齿轮比、μ=0 全部被 `veh_model_init` 拒绝（<0） |
-| AC5 集成 60 s | **通过** | 模型驱动管线连续 60 s 真实音频流：**underrun=0、渲染错误=0**、流延迟 22.0 ms（`run_stability.py`） |
-| AC6 实时性 | **通过** | 1000 个模型步（1 s 模拟时间）经 ctypes 总耗时 **1.12 ms** < 20 ms（`verify_model_realtime.py`） |
-| AC7 试听重渲 | **通过** | `render_scenarios.py` 模型驱动 7 工况全部非静音（RMS 0.033~0.294）；全油门工况**升挡 3 次**（rpm 锯齿）；转弯段 slip 峰值 **1.00**（侧向啸叫自然出现，非脚本曲线） |
+| AC1 构建 | **通过** | 清空 `build/vehicle-model` 后重建：0 错误、0 警告（`grep -c 'warning (C\|LNK)'` = 0），`smoke` 与 `model_smoke` 均 Passed |
+| AC2 物理合理性 | **通过** | `verify_model_physics.py` 35 条断言全过，逐条对应计划 AC2，见下表 |
+| AC3 确定性 | **通过** | C 测试：两份状态跑 3000 步 `memcmp` 逐位相同；Python：5000 步 0 个不一致采样 |
+| AC4 非法 config | **通过** | C 测试：`format_version=99`、`mass_sprung=0`、负齿轮比、`μ=0` 均被拒绝（<0）；被拒绝的 init 不改动已运行的状态（之后 600 步与从未被拒绝的孪生状态逐位一致）；从未成功 init 的状态 step 返回 −1、输出保持静止 |
+| AC5 集成 60 s | **通过** | 模型驱动管线连续 60 s 真实音频流：underrun=0、渲染错误=0、流延迟 22.0 ms |
+| AC6 实时性 | **通过** | 1000 个模型步（1 s 模拟时间）经 ctypes 总耗时 1.12 ms（上限 20 ms） |
+| AC7 试听重渲 | **通过** | 8 个 WAV，27 条自检全过：全部非静音（RMS 0.018~0.167）、不削波（峰值 0.063~0.745）、无渲染错误；转速锯齿 7200→4154、5550→3886 rpm；入弯段 slip 干地 0.05→1.00、湿沥青 0.05→0.81 |
+
+AC2 逐条实测：
+
+| 计划 AC2 的要求 | 实测 |
+|---|---|
+| 全油门起步前轮载荷减小、后轮增大 | 前轴 7102→6012 N，后轴 5749→6839 N |
+| 驱动超出附着 → 滑移率上升 | 全油门 slip 峰值 1.00；0.7 油门前 3 s 峰值 1.00 |
+| slip 输出>0 后随抓地收敛 | 0.7 油门末 5 s 均值 0.036 |
+| 自动升挡 rpm 呈锯齿 | 15 s 内升挡 3 次：7179→4157、5551→3884、5578→3956 rpm（升挡点 5600） |
+| 刹车到底前轮抱死（κ→−1）、slip→1 | 前轮 0.21 s 抱死（轮速 < 10% 滚动轮速），后轮 1.59 s；slip 峰值 1.00；87 → 0.3 km/h |
+| 制动距离比不抱死短到合理量级 | 74 km/h 起刹：踩死 23.1 m，最强的不抱死制动（行程 0.7）29.5 m，比 0.78；抱死减速度 0.92 g |
+| 稳态转向出现侧偏角与横摆角速度，方向正确 | 35 km/h 滑行入弯：slip 0.006 → 入弯瞬时 0.53、稳态 0.08；横摆角速度 ≥ 0.491 rad/s（运动学值 v·δ/L = 0.499），左转为正；载荷右移（左 4347 N、右 8504 N）；稳态侧向 0.48 g |
+| 冰面（μ 0.3）比沥青先打滑 | 同样 0.3 油门：冰面 0.17 s 出现 slip>0.3，沥青始终没有 |
+| （附加不变量，每个工况都查） | 四轮载荷和 = 整车重量（最大偏差 0.00%）；侧向加速度 ≤ μ + 0.1；输出全为有限数 |
 
 功能点清单（对计划 Steps）：
 
-- 步骤 0：环境沿用（MSVC 14.51 / CMake / .venv）。
-- 步骤 1：`vehicle-model` 骨架——`VehModelConfig` 约 38 字段、`ConfigValid` 校验、
-  状态缓冲由宿主分配（`veh_model_state_bytes`）、`veh_model_init/set_pedals/step/out/last_fault`。
-- 步骤 2：垂向载荷 = 静态分配 + 准静态载荷转移（d_long/d_lat，带悬挂响应滞后 τ≈200 ms），
-  悬垂/俯仰/侧倾为观测器（不再反馈进轮胎 fz，避免 ride-轮胎耦合极限环）。
-- 步骤 3：`veh_tire_mf_forces`（Pacejka MF，B=9/C=1.5/E=0.96，κ 峰 0.11、α 峰 0.14 rad，
-  联合滑移摩擦椭圆）+ 每轮松弛长度滤波（τ=20 ms）+ 四轮旋转积分 + 前进挡驱动轮 wx≥0 钳位。
-- 步骤 4：动力链——发动机转速一阶滤波跟踪轮端折算转速（上限 = 升挡点+150 rpm 过冲）；
-  离合按接合度门控轮端扭矩；升挡判据看轮端转速（自由轰油不参与）；打滑（slip≥0.3）禁止升挡；
-  手动挡 Q/E、自动挡默认。转向速率限幅 + 前后制动分配。
-- 步骤 5：`binding.py` 增 `VehModelCore`（config/pedals/out 三结构体镜像，out 含 wx[4]/fz[4]）；
-  `ModelInput`（音频回调内按 1 ms 累积步进模型，键位 W/S 油门、X/Z 刹车、A/D 转向、
-  Q/E 挡位、T 自动/手动、G 路面、R 着火、B 起动机、Esc 退出）；`main.py` 默认 `--input model`。
-- 步骤 6：`verify_model_realtime.py`（AC6）+ `run_stability.py` 改模型驱动 60 s（AC5）+
-  `render_scenarios.py` 改模型驱动重渲并新增转弯工况、末尾自检（AC7）。
-- 步骤 7 未做（Open-Car-Dynamics 对比回放，计划标注遗留不阻塞）。
+- 步骤 1：`vehicle-model` 骨架——config 校验、状态缓冲由宿主分配、六个入口函数、确定性测试。
+- 步骤 2：垂向载荷 = 静态分配 + 准静态载荷转移（带悬挂响应滞后）；簧载垂向三自由度只做观测器。
+- 步骤 3：Pacejka 联合滑移轮胎（每轮）、松弛滤波、四轮旋转积分、发动机惯量折算到轮端。
+- 步骤 4：动力链——变矩器语义的发动机转速、离合接合度门控扭矩、自动/手动换挡、换挡互锁、
+  红线限速、转向速率限制、前后制动分配。
+- 步骤 5：ctypes 绑定、`ModelInput`（默认输入源）、键位、状态行、`python -m vehsound_host` 入口。
+- 步骤 6：AC6/AC5/AC7 工具；试听工况 8 个（含收油推头、湿沥青入弯、动力甩尾三个转弯工况）。
+- 步骤 7（计划标注遗留、不阻塞）：未做。
 
 ## 怎么实现的
 
-运行时数据流：
-
 ```mermaid
 flowchart LR
-    K[键盘 W/S/X/Z/A/D/Q/E/T/G/R/B] --> MI["input.py ModelInput<br/>poll_keys 连续键位→踏板"]
-    MI -->|"read(dt)：1ms 累积步进"| M["veh_model_step（C）<br/>fz→轮胎→车身→轮端→动力链"]
-    M -->|"out：rpm/速度/slip/挡位"| SI["VehSoundInput"]
-    SI -->|"音频回调逐块"| S["veh_synth_render（C）<br/>引擎+滑胎+路面"]
-    S --> OUT["WASAPI 48k 扬声器"]
+    K[键盘 W/S/X/Z/A/D/Q/E/T/G/R/B] --> MI["input.py ModelInput<br/>poll_keys：按住即连续变化"]
+    MI -->|"read(dt)：1 ms 累积步进"| M["veh_model_step（C）"]
+    M -->|"转向限速 → 换挡/离合 → 发动机转速<br/>→ 载荷 → 轮胎力 → 车身积分 → 轮端积分"| M
+    M -->|"veh_model_out：rpm / 车速 / slip / 挡位 / wx / fz"| MI
+    MI -->|"VehSoundInput（车速取绝对值）"| S["veh_synth_render（C，未改动）"]
+    S -->|"增益 × 0.55 headroom"| OUT["WASAPI 扬声器"]
 ```
 
-关键流程说明（`vehicle-model/src/veh_model.c`）：
+关键流程（`vehicle-model/src/veh_model.c`）：
 
-1. **垂向载荷**（`veh_model_step` fz 段）：静态按前后轴荷分配，动载 = 轴荷转移
-   `d_long = −m·ax_s·h/L`、`d_lat = −m·ay_s·h/track`；`ax_s/ay_s` 以 τ≈200 ms 跟随
-   车身加速度——模拟悬挂响应滞后，同时保留钳位（30 N 下限、2.5×静载上限）防发散。
-2. **轮胎**（每轮）：松弛长度滤波 κ_f/α_f（τ=20 ms，避免转向瞬间的力阶跃）→
-   `veh_tire_mf_forces` 联合滑移 → 低速侧向阻尼（v<1 m/s 渐入）→ 摩擦椭圆限制。
-3. **slip 输出语义**：滑动型而非利用率型——`σ = max(|κ_f|/κ峰, |α_f|/α峰)`，
-   `slip = clamp01((σ−1)/8)`：峰值前（σ≤1）输出 0（无啸叫），深滑（σ≥9）输出 1。
-   这让"正常加速接近附着极限"与"真正打滑"在声音上可区分。
-4. **动力链**：`t_engine = max_torque·油门·离合接合度`；接合时转速目标 =
-   `max(怠速, min(轮端折算转速, 升挡点+150))`，且不低于 `怠速+油门·(升挡点−怠速)`
-   （变矩器失速语义：车慢时轰油）；未接合时自由轰油至 `rpm_limit`。
-   升挡看**轮端折算转速**（离合过渡期自由轰油不代表车速），且 `slip<0.3` 才允许
-   （烧胎时不升挡，防级联）；降挡同理看轮端转速。
-5. **轮端积分**：驱动/制动/轮胎反作用扭矩 → `Iw` 积分；前进挡驱动轮 `wx≥0` 钳位
-   （防倒转正反馈）；重刹时 wx 过零清零（抱死）；wx 全限 ±300 rad/s。
-6. **故障与清理**：每步 `Sanitize` 非有限值、vx/r/we 钳位、位姿重置并置 `fault`；
-   `veh_model_set_pedals` 全字段钳位（NaN → 0）。
+1. **发动机转速**：挂挡时 = 轮速折算转速，下限是失速转速（怠速 + 油门 × 0.45 × (升挡点 − 怠速)），
+   上限是红线；空挡时随油门自由转速。换挡切断扭矩期间跟随新挡位的轮速，所以自动挡换挡时
+   转速是下掉而不是轰上去。
+2. **换挡**：自动挡按轮端折算转速（= 变速箱输出轴转速）升降挡；轮胎处于附着极限（slip ≥ 0.3）
+   时暂缓升挡，否则烧胎时输出轴转速虚高会让 1-2 挡来回跳。手动挡 Q/E 是相对请求，单步有效。
+   互锁：车速 > 1 m/s 挂不进倒挡，< −1 m/s 挂不进前进挡；自动模式不提供倒挡，从 R 切回自动先回空挡。
+3. **垂向载荷**：`d_long = −m·ax·h/L`、`d_lat = −m·ay·h/track` 都是全车总转移量，分到前后
+   （左右）各一半；每根轴上转移量守恒——外侧只接收内侧让出的载荷，内侧最多卸到 30 N。
+   加速度经 τ≈200 ms 的一阶滞后再算转移（悬挂响应）。
+4. **轮胎**：轮心速度转到车轮坐标系后算纵向滑移率与侧偏角（τ=20 ms 滤波），送进
+   `veh_tire_mf_forces`（Pacejka 魔术公式，峰值归一滑移输入，合力沿滑移方向即摩擦椭圆）。
+5. **slip 输出**：各轮归一滑移 σ = max(|κ|/κ峰, |tanα|/α峰) 的最大值，钳到 0~1。魔术公式很硬，
+   σ=0.4 时轮胎力已达峰值的 99%，所以 slip 升过 0.4 就等于处于附着极限。
+6. **轮端积分**：驱动轮等效惯量 = 车轮惯量 + 离合接合度 × 发动机惯量 × (变速比 × 主减速比)² / 2。
+   挂挡时驱动轮转速不得超过红线对应的轮速（到顶即断油）。前进挡驱动轮不反转。
 
-## 调试中揪出的关键 bug（对复现有价值）
+## 落点
 
-1. **单位错位**：转速滤波写成 `(rpm_target − s->we)`，而 rpm_target 是 RPM、we 是 rad/s
-   → 7200 直接当 rad/s 积分，瞬间顶到限幅，转速永远钉死红线、声音 rpm 恒最大。
-   修复：`(rpm_target * RPM_TO_RAD − s->we)`。
-2. **离合不门控扭矩**：`t_engine` 未乘接合度 → 换挡过渡期轮端照常被推，发动机自由轰油
-   到 7200；换挡判据又用了这个自由转速 → 7200≥5600 永真 → 2 秒 1→5 挡级联。
-   修复：扭矩乘 `clutch_eng` + 升降挡改看轮端折算转速。
-3. **载荷转移过快**：ax_s 平滑 0.06/步（τ≈16 ms），转移与扭矩同步建立，160 N·m 驱动力
-   永远追不上即时增长的附着 → 起步从不打滑。修复：τ≈200 ms 悬挂响应滞后。
-4. **升挡条件不可达**：转速目标恰好封顶在升挡点，一阶滤波从下方逼近永远到不了
-   → 升挡条件永假。修复：目标上限 = 升挡点+150 rpm 过冲。
-5. **驱动力定标**：max_torque=150 时一挡驱动力 3208 N/轮 < 满转移附着 4150 N/轮，
-   起步无滑移；220 N·m（4704 N/轮 > 4400 N/轮）→ 全油门起步持续挠胎（真实大扭矩
-   后驱行为），0.7 油门以下咬地正常升挡。
-6. **工具侧共享缓冲别名**：`read_out()` 返回复用的同一 ctypes 结构体，逐点采样实际全部
-   指向最后一步 → 断言只反映终态。修复：验证工具让 DLL 直接写入独立快照。
+- `vehicle-model/src/veh_model.c`（465 行）：未初始化状态拒绝推进 `:178`；发动机转速 `:224`；
+  自动换挡 `:252`；手动换挡与互锁 `:290`；垂向载荷 `:300`；轮坐标系滑移 `:329`；slip 输出 `:348`；
+  簧载垂向观测器 `:371`；车身积分 `:389`；折算惯量 `:412`；红线限速 `:416`。
+- `vehicle-model/src/veh_tire_mf.c`（38 行）：魔术公式与联合滑移合力。
+- `vehicle-model/include/veh_model/veh_model.h`：`gear_request` 语义与互锁 `:116`；`slip` 定义 `:128`；
+  init/step 契约 `:143`。
+- `vehicle-model/test/veh_model_test.c`（375 行，26 条断言）：config 校验、确定性、起步/制动/转弯
+  冒烟、倒挡与互锁。
+- `host-pc/vehsound_host/__main__.py`：`python -m vehsound_host` 入口（新增）。
+- `host-pc/vehsound_host/input.py`：`ModelInput` `:170`；车速取绝对值 `:272`；`SliderInput.poll_keys` 签名 `:60`。
+- `host-pc/vehsound_host/ui.py`：交互循环 `run_loop` `:10`。
+- `host-pc/vehsound_host/main.py`：模型路径 headroom `:33`、`:93`。
+- `host-pc/vehsound_host/binding.py`：结构体镜像与 `preset_with_headroom` `:80`。
+- `host-pc/tools/`：`verify_model_physics.py`（AC2，236 行）、`verify_model_determinism.py`（AC3）、
+  `verify_model_realtime.py`（AC6）、`run_stability.py`（AC5）、`render_scenarios.py`（AC7，240 行）。
 
 ## 与计划的偏差
 
-- AC2 中"全油门起步前轮载荷减小、后轮增大"落为"左转/制动载荷转移断言 + 起步打滑断言"
-  的组合（起步段准静态转移由 `fz_out[4]` 在 C 冒烟测试中直接断言）。
-- 计划 Steps 2 描述的 ride 弹簧阻尼最终实现为**观测器**（转移用准静态 + 滞后），
-  避免了 ride-轮胎耦合在极低 fz 下振荡的隐患；heave/pitch/roll 仍输出供以后车身姿态用。
-- AC7 的全油门工况：WOT 起步为持续挠胎（TC 挡住升挡，转速不呈锯齿），工况改为
-  "挠胎起步 → 0.65 油门咬地连升挡"，锯齿与滑移啸叫两个特征都保留。
-- `slip_angle` 为声音核心预留字段（当前未使用），模型侧暂填 0。
+需要使用者拍板的（涉及已确认决策）：
 
-## 遗留
+| 决策 | 计划怎么说 | 实际怎么做 | 为什么 |
+|---|---|---|---|
+| D5 簧载垂向 3 自由度 | 四角弹簧 + 阻尼 → 各轮垂向载荷动态化 | heave/pitch/roll 只做观测器，**不反馈进轮胎载荷**；载荷来自静态分配 + 准静态转移 + 200 ms 滞后。`k_spring`、`c_damper`、`Ixx_roll`、`Iyy_pitch` 只校验、不参与载荷 | 弹簧阻尼算出的载荷直接喂轮胎时出现载荷—轮速耦合的极限环（载荷在上下限之间来回跳）。折中后起步、制动、转弯的载荷转移量与理论一致，但没有真实的俯仰/侧倾动态。这是与已确认范围的实质差异 |
+| D2/D9 动力链 | 发动机转矩曲线 + 怠速调速器 + 断油钳位；发动机惯量积分 `dωe = (Te − Tclutch)/Ie`，**明确不用一阶收敛近似**；离合用转矩容量模型 | 发动机转速是运动学近似（跟随轮速折算转速，带失速下限和 60 ms 滞后）；离合是接合度门控扭矩，没有滑摩转矩；**没有转矩曲线、没有发动机制动、没有怠速调速器**。发动机惯量以"折算到轮端的刚性耦合惯量"参与（离合接合时动力链视为刚体）。`clutch_capacity` 只校验、未使用 | 离合转矩容量模型需要起步/换挡时的接合调度与参数，计划里标"待确认"；先用运动学近似把整车行为跑通。差别的实际表现：起步没有离合滑摩阶段，松油门滑行没有发动机制动 |
+| D3 回放冒烟 | `ReplayInput` 用随仓库的合成示例 CSV 冒烟 | 回放路径用临时 CSV 验证能跑（underrun=0），**没有把示例 CSV 放进仓库** | 计划的目录结构没定这个文件放哪；留在遗留项 |
 
-- Open-Car-Dynamics 状态 CSV 对比回放（计划步骤 7，标注不阻塞）。
-- 转向工况的轮胎自回正力矩没参与前轮转向角（当前转向角由键盘直接给定），拟真转向
-  手感（如力反馈）留待后续小项。
-- `VehModelOut` 未暴露每轮 κ/α，若以后要按轮独立做滑移音高，可加一个 debug 出口。
+实现层面的偏差：
 
-## 复现
+- 默认参数：`max_torque` 取 320 N·m。折算惯量纳入后 220 N·m 全油门起步不再打滑；320 N·m
+  时收着油门（≤0.5）干净起步、0.7 油门起步短暂打滑后收敛、≥0.85 油门烧胎，覆盖了 AC2 要的
+  "超出附着 → 收敛"，也让干地全油门起步有挠胎声。
+- config 字段与计划清单的对应：`mass_unsprung`（计划写 per_wheel）、`brake_torque_front/rear`
+  （计划写 `brake_bias` + `max_brake_torque`，默认 1400/900 N·m ≈ 60/40）、`peak_slip_angle_rad`；
+  多了 `Ixx_roll`、`Iyy_pitch`、`rpm_limit`、`max_steer_deg`、`steer_rate`、`driven_axle`；
+  没有 `roll_stiffness`（横向转移量前后轴各担一半）。
+- `VehModelOut` 比计划多了 `yaw_rate`、`wx[4]`、`fz[4]`；`speed_kmh` 带符号（车身系纵向速度）。
+- 计划写累加器上限 20 ms，实际 `ModelInput.read` 每次回调最多 40 步。
+- 计划没点名、实现里加了的行为：打滑时暂缓升挡；换挡互锁；自动模式不提供倒挡；
+  `veh_model_step` 对未成功 init 的状态返回 −1。
+- 主机侧：模型驱动路径的引擎/轮胎增益乘 0.55（约 −5.2 dB）。原因：核心把混音结果硬钳在 ±1，
+  模型驱动把"高转引擎 + 滑胎 + 路面噪声"叠在一起会削波——把 AC5 的 60 s 驾驶脚本离线走一遍管线，
+  增益 1.0 有 455 个块削波，0.7 剩 12 个，0.6 剩 1 个，0.55 时峰值 0.96、无削波。
+  滑条/回放/脚本路径响度不变。
+- 新增 `__main__.py`：文档里的启动命令 `python -m vehsound_host` 在上一期就不能用
+  （包一直没有 `__main__.py`）。
+
+关于"前轮先抱死"的一点说明：60/40 固定分配配这辆车的轴荷（前 56%），按稳态理论后轮会先抱死；
+实测踩死时前轮先抱死（0.21 s）是因为载荷转移有 200 ms 滞后——前轮静态载荷（3551 N）小于
+前轮制动需求（4516 N）。行程 0.8~0.9 时只有后轮抱死。计划 AC2 与 D10 的表述在这点上并不矛盾，
+但结论依赖这个瞬态。
+
+## 第一版交付的问题与本轮修复
+
+第一版报告声称"AC1~AC7 全部通过"，复验发现入口与模型都有硬伤，且报告里有未核实的数字
+（"0 警告"当时只看了日志尾部；"2 秒 32.6 km/h" 是旧配置的值；称起步载荷转移"由 C 冒烟测试
+直接断言"，实际没有这条断言）。本轮修复：
+
+| 现象 | 根因 | 修复 |
+|---|---|---|
+| `python -m vehsound_host` 报"包不能直接执行" | 没有 `__main__.py` | 新增 |
+| 交互模式一进循环就 `UnboundLocalError` | `run_loop` 里 `last_print` 未初始化 | 初始化 |
+| `--input slider` 会因 `poll_keys` 签名不同而崩溃 | `ModelInput.poll_keys` 加了 `dt` 参数，`SliderInput` 没跟 | 统一签名 |
+| 按住 W 永久烧胎：14 s 一直 1 挡、转速钉在 5750、车到 200 km/h 还在烧 | 驱动轮转速没有上限；打滑时禁止升挡；扭矩不随转速变化 | 驱动轮红线限速 + 发动机转速语义重做 + 发动机惯量折算 |
+| 转弯侧向加速度 1.14 g（μ=1.0） | 内侧轮被钳在 30 N 的同时外侧凭空增载 | 每轴转移量守恒 |
+| 内侧轮 0.5 g 就卸掉 2 t | 横向转移量是全车总量，却整个加在前轴又整个加在后轴 | 前后轴各担一半 |
+| 烧胎时轮速 0.2 s 顶到红线 | 发动机惯量没参与 | 折算到轮端 |
+| 停车打方向 slip 凭空变 1；极限推头（0.96 g）却不出声 | 侧偏角用车身系近似式，原地退化成 −tanδ；slip 被改成"过了峰值才算" | 轮坐标系速度分量；slip 回到 D8 定义 |
+| 甩尾/冰面打滑时声音核心报 1221 次渲染错误 | 车身系 vx 为负，核心要求车速 ≥ 0 | 主机传 `abs(vx)`；渲染工具把非零返回码计为失败 |
+| 3 个 WAV 硬削波（峰值钉在 1.0） | 引擎 + 滑胎 + 路面噪声叠加超过满刻度 | headroom 0.55，并加"不削波"断言 |
+| 倒挡只能爬到 8 km/h | 一行"倒挡车速 > 2 m/s 分离离合"的守卫 | 删除；改为换挡互锁 |
+| 前进 44 km/h 能挂进倒挡 | 没有互锁 | 互锁（手动与自动分支都有） |
+| 手动挂 R 后按 T 切回自动，卡在 R 上 | 自动逻辑不处理倒挡 | 自动接管时先回空挡 |
+| 被拒绝的 init 之后仍能 step，零配置下 NaN 经 `Clamp` 变成 −300 rad/s | 没有初始化标志 | `inited` 标志，step 返回 −1 |
+
+## 怎么验证
 
 ```bash
-# 构建 + C 测试（AC1/AC3/AC4 + 物理冒烟）
+# 构建 + C 测试（AC1 / AC3 / AC4 / 物理与换挡互锁冒烟），末行应为 BUILD_AND_TEST_OK
 ./_build.bat
+build/vehicle-model/Release/veh_model_test.exe        # 期望输出：model smoke OK
+
 # 验收脚本（.venv）
-.venv/Scripts/python.exe host-pc/tools/verify_model_physics.py     # AC2
-.venv/Scripts/python.exe host-pc/tools/verify_model_determinism.py # AC3
-.venv/Scripts/python.exe host-pc/tools/verify_model_realtime.py    # AC6
-.venv/Scripts/python.exe host-pc/tools/run_stability.py 60         # AC5（出声）
-.venv/Scripts/python.exe host-pc/tools/render_scenarios.py         # AC7（重渲+自检）
-# 试听
-output/audio/*.wav
+.venv/Scripts/python.exe host-pc/tools/verify_model_physics.py      # 末行 AC2 PASS，35 条 PASS
+.venv/Scripts/python.exe host-pc/tools/verify_model_determinism.py  # AC3 PASS
+.venv/Scripts/python.exe host-pc/tools/verify_model_realtime.py     # AC6 PASS
+.venv/Scripts/python.exe host-pc/tools/run_stability.py 60          # 出声 60 s；AC5 PASS
+.venv/Scripts/python.exe host-pc/tools/render_scenarios.py          # AC7 PASS，文件在 output/audio/
+
+# 入口冒烟（在 host-pc 目录下）
+../.venv/Scripts/python.exe -m vehsound_host --seconds 3
+../.venv/Scripts/python.exe -m vehsound_host --input slider --seconds 3
+../.venv/Scripts/python.exe -m vehsound_host --input scripted --seconds 3
+../.venv/Scripts/python.exe -m vehsound_host --input replay --replay-file <csv> --seconds 3
+# 每个都应以 "结束：underrun 0 | 渲染错误 0" 收尾
+
 # 键盘驾驶（默认模型驱动）
 .venv/Scripts/python.exe -m vehsound_host
 ```
+
+## 没有验证到的
+
+- **听感**：只能确认文件非静音、不削波、滑移与转速曲线符合预期；声音好不好听需要人听。
+- **真实按键**：交互循环只用"无按键运行 2.5 s 后模拟 Esc 退出"验证过不崩；W/S/A/D 等键的
+  实际按住/松开行为没有人工操作过，`poll_keys` 的按键分支只做了代码走查。
+- **与真实车辆数据的对比**（计划步骤 7）：没做。模型里的参数（魔术公式系数、扭矩、惯量）都是假设值。
+- **MSVC 以外的编译器**、ESP32 上的构建：没做。
+
+## 遗留
+
+- 发动机制动、转矩曲线、离合滑摩（见 D2/D9 偏差）。
+- 真实的俯仰/侧倾动态（见 D5 偏差）；横向转移量前后轴均分，没有侧倾刚度分配参数。
+- 没有转向回正力矩，转向角由键盘直接给定。
+- `VehModelOut` 没有暴露车身侧偏角与横向速度；AC2 的"侧偏角出现"是用轮胎滑移利用率间接断言的。
+- 示例回放 CSV 没有进仓库（见 D3 偏差）。
+- 声音核心是硬限幅；模型驱动路径用 −5.2 dB 的 headroom 换不来削波，更好的做法是核心里加压限器，
+  但本计划约定声音核心不动。
+- 默认参数只做了一组（320 N·m 后驱），没有标定。
+
+## 需要使用者拍板
+
+1. D5、D2/D9 的偏差：接受现状（用 gsw-plan 把计划文字改成实际做法），还是另开计划按原决策补齐
+   （弹簧阻尼载荷、转矩曲线、离合转矩容量、发动机制动）。
+2. 合并到 `main`：本报告只推送到工作分支，没有合并。
