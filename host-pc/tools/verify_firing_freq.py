@@ -1,7 +1,7 @@
 """AC2：点火频率验证。恒定 RPM=3000（四缸）→ 期望 3000/60×2 = 100 Hz ±2%。
 
 用法（仓库根）：host-pc/.venv 用法 python host-pc/tools/verify_firing_freq.py
-依赖 build/Release/veh_sound.dll（先跑 _build.bat）。
+依赖 build/synth-core/Release/veh_sound.dll（先跑 _build.bat）。
 """
 import sys
 from pathlib import Path
@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "host-pc"))
 
 from vehsound_host.binding import VehSoundCore, default_preset, VehSoundInput  # noqa: E402
+from vehsound_host.main import DEFAULT_DLL  # noqa: E402
 
 SR = 44100
 SECONDS = 3.0
@@ -21,7 +22,7 @@ EXPECTED_HZ = RPM / 60.0 * 2.0  # 四缸四冲程：每转两次点火
 
 
 def main():
-    core = VehSoundCore(ROOT / "build" / "Release" / "veh_sound.dll")
+    core = VehSoundCore(DEFAULT_DLL)
     core.set_preset(default_preset())
 
     inp = VehSoundInput(

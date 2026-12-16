@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "host-pc"))
 from vehsound_host.binding import (  # noqa: E402
     VehSoundCore, default_preset, preset_from_file, VehSoundInput,
 )
-from vehsound_host.main import load_preset, load_skid_sample  # noqa: E402
+from vehsound_host.main import DEFAULT_DLL, load_preset, load_skid_sample  # noqa: E402
 
 SR = 44100
 BLOCK = 441
@@ -36,7 +36,7 @@ def main():
     presets_dir = ROOT / "host-pc" / "presets"
     preset_a = preset_from_file(presets_dir / "default.json")
     preset_b = preset_from_file(presets_dir / "sporty.json")
-    core = VehSoundCore(ROOT / "build" / "Release" / "veh_sound.dll")
+    core = VehSoundCore(DEFAULT_DLL)
     core.set_skid_sample(load_skid_sample(ROOT / "assets" / "tires_squal_loop.wav"))
 
     inp = VehSoundInput(

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "host-pc"))
 
 from vehsound_host.binding import VehSoundCore, default_preset, VehSoundInput  # noqa: E402
-from vehsound_host.main import load_skid_sample  # noqa: E402
+from vehsound_host.main import DEFAULT_DLL, load_skid_sample  # noqa: E402
 
 SR = 44100
 BLOCK = 441
@@ -21,7 +21,7 @@ SETTLE_SECONDS = 0.5
 
 
 def main():
-    core = VehSoundCore(ROOT / "build" / "Release" / "veh_sound.dll")
+    core = VehSoundCore(DEFAULT_DLL)
     preset = default_preset()
     preset.engine_gain = 0.0  # 只听滑胎层
     core.set_preset(preset)
