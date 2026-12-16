@@ -3,9 +3,14 @@
 模拟一辆车的声音——引擎声浪、起动机、地面/擦地噪声、滑胎啸叫——**先在 PC 上调试听声，
 合成核心按可移植约束写成 C，将来原样搬上 ESP32**。不做真车声浪改装。
 
-方案来源（Why）：计划 [`doc/plans/records/20261213_vehicle_sound_sim.md`](doc/plans/records/20261213_vehicle_sound_sim.md)
-（Locked，含详细设计与验收检查）；上游调研
-[`doc/research/202612131813_声浪模拟器实现与开源项目调研.md`](doc/research/202612131813_声浪模拟器实现与开源项目调研.md)。
+方案来源（Why）：
+- 声音核心与 PC 主机：计划 [`doc/plans/records/20261213_vehicle_sound_sim.md`](doc/plans/records/20261213_vehicle_sound_sim.md)
+  （Done，含详细设计与验收检查）；上游调研
+  [`doc/research/202612131813_声浪模拟器实现与开源项目调研.md`](doc/research/202612131813_声浪模拟器实现与开源项目调研.md)。
+- 车辆模型（`vehicle-model/`）：计划 [`doc/plans/records/20261215_vehicle_model.md`](doc/plans/records/20261215_vehicle_model.md)
+  （含详细设计与验收检查）；实现报告
+  [`doc/plans/records/20261215_vehicle_model_plan/implementation.md`](doc/plans/records/20261215_vehicle_model_plan/implementation.md)
+  （测试清单、实测数字、与计划的偏差、遗留）。
 
 ## 结构
 
@@ -25,9 +30,6 @@ host-pc/       PC 主机（Python，不进 ESP32）
                └─ tools/                验收检查与试听渲染脚本
 assets/        采样素材（许可与署名见 assets/README.md）
 ```
-
-车辆模型的计划与实现报告：[`doc/plans/records/20261215_vehicle_model_plan/implementation.md`](doc/plans/records/20261215_vehicle_model_plan/implementation.md)
-（测试清单、实测数字、与计划的偏差都在报告里）。
 
 ## 快速开始
 
