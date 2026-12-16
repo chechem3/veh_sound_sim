@@ -155,6 +155,8 @@ flowchart LR
   多了 `Ixx_roll`、`Iyy_pitch`、`rpm_limit`、`max_steer_deg`、`steer_rate`、`driven_axle`；
   没有 `roll_stiffness`（横向转移量前后轴各担一半）。
 - `VehModelOut` 比计划多了 `yaw_rate`、`wx[4]`、`fz[4]`；`speed_kmh` 带符号（车身系纵向速度）。
+- 构建目录：计划的目录结构与 AC1 写的是 `build/`，实际两个 C 库分别建在 `build/synth-core/` 与
+  `build/vehicle-model/`，主机按这两个路径找 DLL。
 - 计划写累加器上限 20 ms，实际 `ModelInput.read` 每次回调最多 40 步。
 - 计划没点名、实现里加了的行为：打滑时暂缓升挡；换挡互锁；自动模式不提供倒挡；
   `veh_model_step` 对未成功 init 的状态返回 −1；带静摩擦的制动与驻车。
