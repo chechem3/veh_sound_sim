@@ -1,4 +1,4 @@
-/* veh_model C 单元测试：参数校验（AC4）、确定性（AC3）、基础物理冒烟。
+/* veh_model C 单元测试：参数校验（AC4）、确定性（AC3）、基础物理冒烟、换挡互锁、驻车、起动机。
  * 更重的物理断言在 host-pc/tools/verify_model_physics.py。
  */
 #include "veh_model/veh_model.h"
@@ -136,8 +136,17 @@ int main(void)
 
         c.mu_scale[VEH_MODEL_SURFACE_ICE] = 0.0f;
         CHECK(veh_model_init(buf, &c) < 0, "non-positive mu rejected");
+        c = default_config();
 
-        /* 被拒绝的 init 不改动已运行的状态：buf 经历了 4 次拒绝，之后与从未被拒绝的孪生状态逐位一致 */
+        c.pacejka_e = NAN;
+        CHECK(veh_model_init(buf, &c) < 0, "NaN pacejka_e rejected");
+        c = default_config();
+
+        c.shift_up_rpm = NAN;
+        CHECK(veh_model_init(buf, &c) < 0, "NaN shift_up_rpm rejected");
+        c = default_config();
+
+        /* 被拒绝的 init 不改动已运行的状态：buf 经历了多次拒绝，之后与从未被拒绝的孪生状态逐位一致 */
         c = default_config();
         unsigned char *twin = (unsigned char *)calloc((size_t)veh_model_state_bytes(), 1);
         CHECK(veh_model_init(twin, &c) == 0, "twin init ok");
@@ -363,6 +372,95 @@ int main(void)
         veh_model_step(buf);
         veh_model_out(buf, &out);
         CHECK(out.gear == 0 && out.speed_kmh < -3.6f, "forward gear refused while reversing");
+
+        free(buf);
+    }
+
+    /* ---- 自动挡结合、驻车、起动机 ---- */
+    {
+        unsigned char *buf = (unsigned char *)calloc((size_t)veh_model_state_bytes(), 1);
+        VehModelConfig c = default_config();
+        VehModelPedals p;
+        VehModelOut out;
+
+        /* 倒车后切回自动踩油门：车还在缓慢后退，前进挡也要马上结合。以前要等车速回到 −1 m/s 以内，
+         * 空挡里只有滚动阻力，发动机空轰十几秒车都不走 */
+        veh_model_init(buf, &c);
+        set_pedals(&p, 0.0f, 0.0f, 0.0f);
+        p.auto_gearbox = false;
+        p.gear_request = -1;
+        veh_model_set_pedals(buf, &p);
+        veh_model_step(buf);
+        p.gear_request = 0;
+        p.throttle = 0.3f;
+        for (int i = 0; i < 3000; ++i)
+        {
+            veh_model_set_pedals(buf, &p);
+            veh_model_step(buf);
+            veh_model_out(buf, &out);
+            if (out.speed_kmh < -5.0f)
+                break;
+        }
+        p.throttle = 0.0f;
+        p.auto_gearbox = true;
+        drive(buf, &p, 130, NULL, NULL); /* 自动接管：R → N */
+        veh_model_out(buf, &out);
+        float rollback = out.speed_kmh;
+        p.throttle = 0.6f;
+        int waited = 0;
+        do
+        {
+            veh_model_set_pedals(buf, &p);
+            veh_model_step(buf);
+            veh_model_out(buf, &out);
+            ++waited;
+        } while (out.gear != 1 && waited < 3000);
+        CHECK(rollback < -3.6f && rollback > -9.0f, "setup: still rolling back at 1~2.5 m/s");
+        CHECK(out.gear == 1 && waited <= 300, "auto mode engages forward while still rolling back");
+        drive(buf, &p, 1500, NULL, NULL);
+        veh_model_out(buf, &out);
+        CHECK(out.speed_kmh > 5.0f, "and pulls the car forward");
+
+        /* 驻车：刹停后车速精确归零，松开刹车也停在原地。
+         * 以前轮速一低于 0.5 rad/s 制动转矩就归零，车以零点几 km/h 蠕行 */
+        veh_model_init(buf, &c);
+        set_pedals(&p, 1.0f, 0.0f, 0.0f);
+        drive(buf, &p, 2500, NULL, NULL);
+        p.throttle = 0.0f;
+        p.brake = 1.0f;
+        drive(buf, &p, 4000, NULL, NULL);
+        veh_model_out(buf, &out);
+        CHECK(out.speed_kmh == 0.0f, "full brake brings the car to an exact stop");
+        p.brake = 0.0f;
+        drive(buf, &p, 2000, NULL, NULL);
+        veh_model_out(buf, &out);
+        CHECK(out.speed_kmh == 0.0f, "and it stays put after releasing the brake");
+
+        /* 10% 坡上踩着刹车不溜车，松开刹车才往下走 */
+        c.road_grade = 0.1f;
+        veh_model_init(buf, &c);
+        set_pedals(&p, 0.0f, 0.4f, 0.0f);
+        drive(buf, &p, 3000, NULL, NULL);
+        veh_model_out(buf, &out);
+        CHECK(out.speed_kmh == 0.0f, "brake holds the car on a 10% grade");
+        p.brake = 0.0f;
+        drive(buf, &p, 2000, NULL, NULL);
+        veh_model_out(buf, &out);
+        CHECK(out.speed_kmh < -3.0f, "and it rolls back once the brake is released");
+
+        /* 起动机：没着火时被起动机拖到约 250 rpm（以前被怠速下限顶到 900），松开起动机停转 */
+        c.road_grade = 0.0f;
+        veh_model_init(buf, &c);
+        set_pedals(&p, 0.0f, 0.0f, 0.0f);
+        p.running = false;
+        p.cranking = true;
+        drive(buf, &p, 600, NULL, NULL);
+        veh_model_out(buf, &out);
+        CHECK(out.rpm > 200.0f && out.rpm < 300.0f && !out.running, "starter cranks the engine at about 250 rpm");
+        p.cranking = false;
+        drive(buf, &p, 600, NULL, NULL);
+        veh_model_out(buf, &out);
+        CHECK(out.rpm < 1.0f, "engine stops turning when the starter is released");
 
         free(buf);
     }

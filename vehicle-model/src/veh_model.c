@@ -9,6 +9,10 @@
 #define GRAV 9.81f
 #define LOW_SPEED_REF 2.0f
 #define STALL_FRACTION 0.45f /* 变矩器失速转速 = 怠速 + 0.45×(升挡点−怠速) */
+#define ENGINE_BRAKE_FRACTION 0.18f /* 关油门拖滞转矩 = 0.18×最大转矩×(转速/红线) */
+#define CRANK_RPM 250.0f    /* 起动机拖着发动机转的转速 */
+#define AUTO_ENGAGE_ROLLBACK_MS 2.5f /* 自动挡结合前进挡时允许的最大后退车速（m/s） */
+#define WHEEL_HELD_WX 0.5f  /* 轮速低于此值（rad/s）视为"接近不转"，制动按静摩擦处理 */
 #define FZ_MIN 30.0f         /* 单轮簧载载荷下限（空载轮），保证数值非负 */
 
 typedef struct VehModelState
@@ -50,13 +54,17 @@ static int ConfigValid(const VehModelConfig *c)
     const float pos_fields[] = {c->mass_sprung, c->a, c->b, c->track_width, c->cg_height,
                                 c->wheel_radius, c->Iz, c->Iw, c->Ixx_roll, c->Iyy_pitch,
                                 c->reverse_ratio, c->final_drive, c->Ie, c->clutch_capacity,
-                                c->max_torque, c->idle_rpm, c->rpm_limit,
-                                c->pacejka_b, c->pacejka_c, c->max_steer_deg, c->steer_rate, c->cd_a};
+                                c->max_torque, c->idle_rpm, c->shift_down_rpm, c->shift_up_rpm,
+                                c->rpm_limit, c->pacejka_b, c->pacejka_c, c->max_steer_deg,
+                                c->steer_rate, c->cd_a};
     for (int i = 0; i < (int)(sizeof(pos_fields) / sizeof(pos_fields[0])); ++i)
     {
         if (!isfinite(pos_fields[i]) || pos_fields[i] <= 0.0f)
             return 0;
     }
+    /* 魔术公式形状因子 E：NaN 会让轮胎力变 NaN（车悄悄"死"掉且不报故障），超出 [0,1] 曲线形状没有意义 */
+    if (!isfinite(c->pacejka_e) || c->pacejka_e < 0.0f || c->pacejka_e > 1.0f)
+        return 0;
     if (!isfinite(c->mass_unsprung) || c->mass_unsprung < 0.0f)
         return 0;
     for (int g = 0; g < VEH_MODEL_GEAR_COUNT; ++g)
@@ -226,10 +234,11 @@ int veh_model_step(void *state)
      * （自动挡换挡转速是下掉而不是轰上去）。空挡时油门自由转速。 */
     float mean_omega = (s->wx[driven[0]] + s->wx[driven[1]]) * 0.5f;
     float wheel_derived_rpm = fabsf(mean_omega) * (60.0f / TWO_PI) * ratio * c->final_drive;
+    /* 变矩器失速转速：挂挡时发动机转速的下限，也是拖滞力矩归零的上界 */
+    const float stall_rpm = c->idle_rpm + STALL_FRACTION * (c->shift_up_rpm - c->idle_rpm);
     float rpm_target;
     if (s->gear != 0)
     {
-        float stall_rpm = c->idle_rpm + STALL_FRACTION * (c->shift_up_rpm - c->idle_rpm);
         float stall_floor = c->idle_rpm + s->ped.throttle * (stall_rpm - c->idle_rpm);
         rpm_target = Clamp(wheel_derived_rpm, stall_floor, c->rpm_limit);
     }
@@ -237,19 +246,19 @@ int veh_model_step(void *state)
     {
         rpm_target = c->idle_rpm + s->ped.throttle * (c->rpm_limit - c->idle_rpm);
     }
-    if (!s->ped.running && !s->ped.cranking)
+    if (!s->ped.running)
     {
-        rpm_target = 0.0f;
-    }
-    else if (s->ped.cranking)
-    {
-        rpm_target = fmaxf(rpm_target, 250.0f);
+        /* 没着火：起动机拖动时是起动转速，否则停转。（以前写成 max(上式, 250)，而上式的下限就是怠速，
+         * 起动机于是把发动机拖到怠速转速，起动声听起来是怠速而不是低沉的起动） */
+        rpm_target = s->ped.cranking ? CRANK_RPM : 0.0f;
     }
     /* rpm_target 单位是 RPM，we 是 rad/s，必须先换算再滤波；咬合后发动机与轮子机械锁定，滞后很小 */
     s->we += (rpm_target * RPM_TO_RAD - s->we) * (1.0f - expf(-dt / 0.06f));
     s->we = Clamp(s->we, 0.0f, c->rpm_limit * RPM_TO_RAD);
 
-    /* 自动换挡（打滑时暂缓升挡：烧胎时输出轴转速虚高，不抑制会 1-2 挡来回跳） */
+    /* 自动换挡。只有 1 挡在打滑时暂缓升挡：烧胎起步时输出轴转速虚高，不抑制会 1-2 挡来回跳；
+     * 2 挡以上照常按输出轴转速换挡（升挡后输出轴转速按齿比落回升挡点以下，不会级联），
+     * 否则持续全油门时 2 挡轮胎打滑会让发动机一直顶在红线 */
     float rpm_now = s->we / RPM_TO_RAD;
     if (s->ped.auto_gearbox && s->clutch_timer <= 0.0f)
     {
@@ -260,10 +269,12 @@ int veh_model_step(void *state)
             s->gear = 0;
             s->clutch_timer = 0.12f;
         }
-        else if (s->gear == 0 && s->ped.running && s->vx >= -1.0f
+        else if (s->gear == 0 && s->ped.running && s->vx >= -AUTO_ENGAGE_ROLLBACK_MS
                  && (s->ped.throttle > 0.05f || rpm_now > c->idle_rpm + 400.0f))
         {
-            /* 还在倒退时不挂前进挡，与手动换挡的互锁一致 */
+            /* 自动挡踩油门就结合前进挡。倒车后车还在缓慢后退（≤ 9 km/h）时也要结合：
+             * 空挡里只有滚动阻力，要十几秒才慢得到手动的互锁线（1 m/s），
+             * 这期间发动机空轰、车还在后退 */
             s->gear = 1;
             s->clutch_timer = 0.10f;
         }
@@ -271,7 +282,7 @@ int veh_model_step(void *state)
         {
             /* 升降挡看轮端折算转速（= 变速箱输出轴转速），不看发动机转速 */
             if (s->gear >= 1 && wheel_derived_rpm >= c->shift_up_rpm && s->gear < VEH_MODEL_GEAR_COUNT
-                && s->slip_out < 0.3f)
+                && (s->gear > 1 || s->slip_out < 0.3f))
             {
                 s->gear += 1;
                 s->clutch_timer = 0.5f;
@@ -402,8 +413,14 @@ int veh_model_step(void *state)
     s->pos_x += (s->vx * cosf(s->yaw) - s->vy * sinf(s->yaw)) * dt;
     s->pos_y += (s->vx * sinf(s->yaw) + s->vy * cosf(s->yaw)) * dt;
 
-    /* 四轮旋转积分 */
-    float t_engine = c->max_torque * s->ped.throttle * s->clutch_eng;
+    /* 四轮旋转积分。发动机净转矩 = 油门转矩 − 关油门拖滞转矩（发动机制动）：拖滞与转速成正比，
+     * 转速降到失速转速以下线性归零（相当于变矩器低速解开，不会把发动机拖到怠速以下）。
+     * 没有拖滞时，低挡带挡制动后轮的制动力矩会被动力链旋转惯量吃掉：
+     * 1 挡从 55 km/h 踩死只有 0.62 g（空挡 0.94 g） */
+    float drag_taper = Clamp01((rpm_now - c->idle_rpm) / (stall_rpm - c->idle_rpm));
+    float t_engine = c->max_torque * s->clutch_eng
+                     * (s->ped.throttle - ENGINE_BRAKE_FRACTION * (1.0f - s->ped.throttle)
+                        * Clamp01(s->we / (c->rpm_limit * RPM_TO_RAD)) * drag_taper);
     if (!s->ped.running || s->gear == 0)
     {
         t_engine = 0.0f;
@@ -423,25 +440,53 @@ int veh_model_step(void *state)
         s->ped.brake * c->brake_torque_rear,
         s->ped.brake * c->brake_torque_rear,
     };
+    int wheels_held = 1; /* 本步结束时是否四个轮子都被制动锁住 */
     for (int i = 0; i < VEH_MODEL_WHEELS; ++i)
     {
-        float t_drive = (i == driven[0] || i == driven[1]) ? t_drive_wheel : 0.0f;
-        float tb = t_brake[i] * ((s->wx[i] > 0.5f) ? 1.0f : (s->wx[i] < -0.5f ? -1.0f : 0.0f));
         int is_driven = (i == driven[0] || i == driven[1]);
+        float t_drive = is_driven ? t_drive_wheel : 0.0f;
         float iw_eff = c->Iw + (is_driven ? s->clutch_eng * inertia_refl : 0.0f);
-        s->wx[i] += ((t_drive - tb - fx_w[i] * c->wheel_radius) / iw_eff) * dt;
-        if (s->ped.brake > 0.5f && tb != 0.0f && s->wx[i] * ((tb > 0.0f) ? 1.0f : -1.0f) < 0.0f)
+        /* 不含制动、推着轮子转的净转矩：驱动转矩 − 地面纵向力的力矩 */
+        float t_spin = t_drive - fx_w[i] * c->wheel_radius;
+        float wx_old = s->wx[i];
+        float tb = 0.0f;
+        if (t_brake[i] > 0.0f)
         {
-            s->wx[i] = 0.0f;
+            if (fabsf(wx_old) <= WHEEL_HELD_WX && fabsf(t_spin) <= t_brake[i])
+            {
+                /* 接近不转且制动容量扛得住：静摩擦锁住。以前轮速一低于阈值制动转矩就归零，
+                 * 刹停的车最后总以零点几 km/h 蠕行、坡上驻车会缓慢溜车 */
+                s->wx[i] = 0.0f;
+                continue;
+            }
+            /* 转动中（或静摩擦扛不住）：摩擦转矩与转动/趋势方向相反，上限是制动容量 */
+            float dir = (fabsf(wx_old) <= WHEEL_HELD_WX) ? t_spin : wx_old;
+            tb = (dir > 0.0f) ? -t_brake[i] : t_brake[i];
+        }
+        float wx_new = wx_old + (t_spin + tb) / iw_eff * dt;
+        if (tb != 0.0f && wx_new * wx_old < 0.0f)
+        {
+            wx_new = 0.0f; /* 制动不会把轮子反转：转过头就锁住 */
         }
         float cap = is_driven ? wx_drive_cap : wx_cap;
-        s->wx[i] = Clamp(s->wx[i], -cap, cap);
-        Sanitize(&s->wx[i]);
+        wx_new = Clamp(wx_new, -cap, cap);
+        Sanitize(&wx_new);
+        s->wx[i] = wx_new;
+        wheels_held = 0;
     }
     if (s->gear >= 1)
     {
         s->wx[driven[0]] = fmaxf(s->wx[driven[0]], 0.0f);
         s->wx[driven[1]] = fmaxf(s->wx[driven[1]], 0.0f);
+    }
+
+    /* 驻车：四个轮子都被制动锁住、车身几乎静止时，整车原地不动（轮胎与地面的静摩擦）。
+     * 低速下轮胎力按正则化的滑移率算、近似与速度成正比，没有这一步坡上驻车会以厘米每秒的速度溜车 */
+    if (wheels_held && fabsf(s->vx) < 0.05f && fabsf(s->vy) < 0.05f && fabsf(s->r) < 0.02f)
+    {
+        s->vx = 0.0f;
+        s->vy = 0.0f;
+        s->r = 0.0f;
     }
 
     /* 状态清理 */

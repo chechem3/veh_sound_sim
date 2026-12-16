@@ -24,7 +24,6 @@ extern "C"
 #define VEH_MODEL_DT 0.001f       /* 固定步长：1 ms */
 #define VEH_MODEL_WHEELS 4
 #define VEH_MODEL_SURFACES 7      /* 与 veh_sound 的 VehSurface 顺序一致 */
-#define VEH_MODEL_GEAR_R 5        /* 倒挡编号（gear 取值 -1..4：-1=R，0=N，1..4=1..4 挡） */
 #define VEH_MODEL_GEAR_COUNT 5   /* 前进挡数；gear 取值 -1=R，0=N，1..5（gear_ratios[gear-1]） */
 
 /* Windows 共享库导出：构建 DLL 的目标定义 VEH_MODEL_BUILD_SHARED */
@@ -69,7 +68,7 @@ typedef struct VehModelConfig
     float Iyy_pitch;     /* 簧载俯仰惯量 kg·m²，>0 */
 
     /* 动力链 */
-    float gear_ratios[VEH_MODEL_GEAR_COUNT]; /* 1..4 挡传动比，>0 */
+    float gear_ratios[VEH_MODEL_GEAR_COUNT]; /* 1..5 挡传动比，>0 */
     float reverse_ratio;                     /* 倒挡传动比，>0 */
     float final_drive;                       /* 主减速比，>0 */
     float Ie;                                /* 发动机旋转惯量 kg·m²，>0 */
@@ -83,9 +82,9 @@ typedef struct VehModelConfig
     /* 轮胎（Pacejka 简化，滑移量按峰值归一） */
     float pacejka_b;
     float pacejka_c;
-    float pacejka_e;
-    float peak_slip_ratio;     /* 纵向滑移率峰值（约 0.1） */
-    float peak_slip_angle_rad; /* 侧偏角峰值（弧度，约 0.14） */
+    float pacejka_e;        /* 曲线形状因子，有限数且在 [0, 1] 内 */
+    float peak_slip_ratio;     /* 纵向滑移率峰值（约 0.1），(0, 1] */
+    float peak_slip_angle_rad; /* 侧偏角峰值（弧度，约 0.14），(0, 0.6] */
     float mu_scale[VEH_MODEL_SURFACES]; /* 各路面附着缩放，(0, 2] */
 
     /* 悬架（四角 FL FR RL RR） */
@@ -113,17 +112,18 @@ typedef struct VehModelPedals
     float throttle; /* 0~1（宿主已钳位，核心再钳一次） */
     float brake;    /* 0~1 */
     float steer;    /* -1~1，正 = 左转 */
-    int gear_request;  /* 手动换挡请求 +1/−1/0：单步有效，模型消费后不回写，宿主发出后须自行清零。
-                          互锁：车速 > 1 m/s 挂不进倒挡，< −1 m/s 挂不进前进挡 */   /* +1 升挡 / -1 降挡 / 0 无（手动模式生效） */
-    bool auto_gearbox;  /* true = 自动挡 */
+    int gear_request;  /* 手动换挡请求：+1 升挡 / -1 降挡 / 0 无。单步有效，模型消费后不回写，宿主发出后须自行清零。
+                          互锁：车速 > 1 m/s 挂不进倒挡，< −1 m/s 挂不进前进挡 */
+    bool auto_gearbox;  /* true = 自动挡：按轮端折算转速升降挡；发动机运转且踩油门即结合前进挡
+                          （车还在以 ≤ 9 km/h 后退时也结合）；不提供倒挡 */
     int surface;        /* VehModelSurface */
     bool running;       /* 发动机运转 */
-    bool cranking;      /* 起动机带动 */
+    bool cranking;      /* 起动机带动（没着火时发动机被拖到约 250 rpm） */
 } VehModelPedals;
 
 typedef struct VehModelOut
 {
-    float rpm;        /* 发动机转速 */
+    float rpm;        /* 发动机转速；没着火且没被起动机拖动时为 0 */
     float speed_kmh;  /* 车速（vx×3.6，倒车为负） */
     float slip;       /* 联合滑移利用率 0~1：各轮归一滑移 σ=max(|κ|/κ峰, |tanα|/α峰) 的最大值；
                          ≥0.4 即处于附着极限，抱死/烧胎/侧滑 = 1.0。喂给声音核心 */
