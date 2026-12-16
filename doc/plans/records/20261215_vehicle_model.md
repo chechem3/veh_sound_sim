@@ -1,14 +1,14 @@
 ---
 title: 车辆声音模拟的车辆模型（完备车辆动力学）
 summary: 为声音模拟补一个可移植 C 完备车辆动力学模型——10 自由度整车 + Pacejka 联合滑移轮胎 + 发动机/离合/变速/差速动力链，油门/刹车/转向/挡位到转速与滑移由物理推导
-status: Locked         # Idea / Draft / Locked / Done
+status: Done          # Idea / Draft / Locked / Done
 class: M               # S / M / L
 type:                  # research（研究类，走 gsw-research）或留空（实现类）
 language: zh
 packages: [vehicle-model, host-pc]
 requirements: []
 tracker: pending
-mr:                   # gsw-ship 开完 MR/PR 后填链接
+mr: https://github.com/chechem3/veh_sound_sim/pull/1  # gsw-ship 开完 MR/PR 后填链接
 ---
 
 ## Why
@@ -216,3 +216,11 @@ AC4 由 C 测试与 Python 脚本共同断言；AC5 出声 60 s。
    与自研模型对比——环境就绪后另开小项。→ D3
 
 ## Result
+
+2026-12-16 完成（经 gsw-ship）。AC1~AC7 全部通过（合并前逐个独立进程全量复跑）：删掉两个构建目录后重建
+0 错误 0 警告、AC2 35 条断言、确定性逐位相同、非法 config 全部拒绝、60 s 真实音频流 underrun=0、
+1000 个模型步 1.28 ms、8 个试听 WAV 非静音不削波且转弯啸叫自动出现；另加的键盘端到端、音频耦合、
+稳健性、参考解对照、ABI 布局五套测试也全部通过。
+PR：https://github.com/chechem3/veh_sound_sim/pull/1（使用者手工创建并合并，main 合并头 `9e57546`）。
+实现报告：`doc/plans/records/20261215_vehicle_model_plan/implementation.md`（含与已确认决策 D5、D2/D9、D3
+的偏差，需使用者拍板）。遗留：声音核心的软限幅、断油阈值跟随 preset、换挡音效；听感未验证。
