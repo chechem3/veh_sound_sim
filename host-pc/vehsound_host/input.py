@@ -5,6 +5,7 @@ read(dt) 由音频回调逐块调用，只做快照与轻量动力学，不做�
 """
 import ctypes
 import csv
+import math
 import sys
 import time
 
@@ -19,6 +20,13 @@ RPM_RISE_SECONDS = 0.25  # 转速一阶滞后时间常数（SliderInput 占位�
 
 def _clamp01(value):
     return max(0.0, min(1.0, value))
+
+
+def _safe_dt(value, lo, hi):
+    """回调给出的时间间隔钳到 [lo, hi]；非有限数当作 lo，绝不让 NaN 进入状态（进了累加器模型就再也不会步进）。"""
+    if not math.isfinite(value):
+        return lo
+    return min(max(value, lo), hi)
 
 
 def _key_held(vk):
@@ -81,7 +89,7 @@ class SliderInput(InputSource):
                 self.quit_requested = True
 
     def read(self, dt: float) -> VehSoundInput:
-        dt = min(max(dt, 1e-4), 0.1)
+        dt = _safe_dt(dt, 1e-4, 0.1)
         target = (900.0 + self.throttle * (self.rpm_limit - 900.0)) if self.running else 0.0
         if self.cranking:
             target = max(target, 250.0)
@@ -178,7 +186,7 @@ class ModelInput(InputSource):
            "q": 0x51, "e": 0x45, "t": 0x54, "g": 0x47, "r": 0x52, "b": 0x42,
            "esc": 0x1B, "left": 0x25, "right": 0x27}
 
-    def __init__(self, model_core, max_rpm=7200.0):
+    def __init__(self, model_core):
         self.m = model_core
         self._ped = VehModelPedals()
         self.throttle = 0.0
@@ -194,24 +202,30 @@ class ModelInput(InputSource):
         self.slip = 0.0
         self.gear = 0
         self._gear_pending = 0
+        self._edge = {}  # 上一次轮询时各键是否按着，用来取"按下的瞬间"
         self._acc = 0.0
-        self._max_rpm = max_rpm
         self._last_poll = time.perf_counter()
 
+    # 切换类按键：按下的瞬间触发一次（按住不重复触发，也不阻塞等松手）
+    _TOGGLES = (("t", "auto_gearbox"), ("g", "surface"), ("r", "running"), ("b", "cranking"))
+
     def poll_keys(self, dt: float):
-        """界面线程调用：连续键位状态 → 踏板值。"""
-        dt = min(max(dt, 1e-4), 0.1)
-        k = self._VK
-        if _key_held(k["w"]):
+        """界面线程调用：连续键位状态 → 踏板值。
+
+        dt 是距上次调用的真实间隔：油门/刹车/转向按真实时间变化，不随界面循环的快慢改变。
+        换挡请求（手动模式下的 Q/E）同样只在按下的瞬间发一次。
+        """
+        dt = _safe_dt(dt, 1e-4, 0.1)
+        held = {name: _key_held(code) for name, code in self._VK.items()}
+        if held["w"]:
             self.throttle = _clamp01(self.throttle + 0.55 * dt)
-        if _key_held(k["s"]):
+        if held["s"]:
             self.throttle = _clamp01(self.throttle - 0.55 * dt)
-        if _key_held(k["x"]):
+        if held["x"]:
             self.brake = _clamp01(self.brake + 0.8 * dt)
-        if _key_held(k["z"]):
+        if held["z"]:
             self.brake = _clamp01(self.brake - 0.8 * dt)
-        left = _key_held(k["a"]) or _key_held(k["left"])
-        right = _key_held(k["d"]) or _key_held(k["right"])
+        left, right = held["a"] or held["left"], held["d"] or held["right"]
         if left and not right:
             self.steer = max(-1.0, self.steer - 1.4 * dt)
         elif right and not left:
@@ -219,32 +233,26 @@ class ModelInput(InputSource):
         else:
             # 回正
             self.steer -= self.steer * min(1.0, dt / 0.15)
-        if _key_held(k["q"]) and not self.auto_gearbox:
-            self._gear_pending = -1
-        if _key_held(k["e"]) and not self.auto_gearbox:
-            self._gear_pending = 1
-        if _key_held(k["t"]):
-            self.auto_gearbox = not self.auto_gearbox
-            while _key_held(k["t"]):
-                time.sleep(0.01)
-        if _key_held(k["g"]):
-            self.surface = (self.surface + 1) % len(SURFACES)
-            while _key_held(k["g"]):
-                time.sleep(0.01)
-        if _key_held(k["r"]):
-            self.running = not self.running
-            while _key_held(k["r"]):
-                time.sleep(0.01)
-        if _key_held(k["b"]):
-            self.cranking = not self.cranking
-            while _key_held(k["b"]):
-                time.sleep(0.01)
-        if _key_held(k["esc"]):
+
+        pressed = {name: down and not self._edge.get(name, False) for name, down in held.items()}
+        self._edge = held
+        for name, attr in self._TOGGLES:
+            if pressed[name]:
+                if attr == "surface":
+                    self.surface = (self.surface + 1) % len(SURFACES)
+                else:
+                    setattr(self, attr, not getattr(self, attr))
+        if not self.auto_gearbox:
+            if pressed["e"]:
+                self._gear_pending = 1
+            elif pressed["q"]:
+                self._gear_pending = -1
+        if held["esc"]:
             self.quit_requested = True
 
     def read(self, dt: float) -> VehSoundInput:
         """音频回调调用：按 1 ms 固定步长推进模型，返回组装好的 VehSoundInput。"""
-        self._acc += min(max(dt, 1e-4), 0.1)
+        self._acc += _safe_dt(dt, 1e-4, 0.1)
         steps = 0
         while self._acc >= VEH_MODEL_DT and steps < 40:
             self._ped.throttle = self.throttle

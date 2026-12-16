@@ -17,10 +17,9 @@ sys.path.insert(0, str(ROOT / "host-pc"))
 
 from vehsound_host.binding import (  # noqa: E402
     SURFACES, VEH_MODEL_DT, VehModelCore, VehModelOut, VehModelPedals, VehSoundCore,
-    VehSoundInput, default_preset, preset_from_file, preset_with_headroom,
-    vehicle_model_default_config,
+    VehSoundInput, default_preset, preset_from_file,
 )
-from vehsound_host.main import MODEL_HEADROOM, load_skid_sample  # noqa: E402
+from vehsound_host.main import model_config, model_preset, load_skid_sample  # noqa: E402
 
 SR = 44100
 BLOCK = 441  # 10 ms
@@ -33,9 +32,10 @@ SKID_SAMPLE = ROOT / "assets" / "tires_squal_loop.wav"
 class ModelRunner:
     """踏板脚本 → 模型 1 ms 步进 → 声音输入；按块记录 (t, rpm, 速度, slip, 挡位) 轨迹供自检。"""
 
-    def __init__(self):
+    def __init__(self, preset):
+        """preset 决定车辆模型的红线（与应用一致：转速表与声音在同一个转速断油）。"""
         self.m = VehModelCore(MODEL_DLL)
-        if self.m.init(vehicle_model_default_config()) != 0:
+        if self.m.init(model_config(preset)) != 0:
             raise RuntimeError("车辆模型初始化失败")
         self._ped = VehModelPedals(auto_gearbox=True)
         self._out = VehModelOut()
@@ -154,12 +154,12 @@ SHIFT_KEYWORD = "升挡"
 
 
 def render(name, dur, preset_path, pedal_fn):
-    """渲染一个工况，返回 (数据, 轨迹)。"""
+    """渲染一个工况，返回 (数据, 轨迹)。preset 的处理与 --input model 一致。"""
     core = VehSoundCore(SOUND_DLL)
     preset = preset_from_file(preset_path) if preset_path else default_preset()
-    assert core.set_preset(preset_with_headroom(preset, MODEL_HEADROOM)) == 0
+    assert core.set_preset(model_preset(preset)) == 0
     core.set_skid_sample(load_skid_sample(SKID_SAMPLE))
-    runner = ModelRunner()
+    runner = ModelRunner(preset)
 
     total = int(dur * SR)
     buf = np.zeros(total, dtype=np.float32)

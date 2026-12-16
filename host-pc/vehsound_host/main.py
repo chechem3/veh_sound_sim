@@ -6,6 +6,7 @@
     python -m vehsound_host --input replay --replay-file x.csv
 """
 import argparse
+import ctypes
 import json
 import sys
 import time
@@ -16,8 +17,8 @@ import soundfile as sf
 
 from .audio import AudioOutput
 from .binding import (
-    VehSoundCore, preset_from_file, default_preset, preset_with_headroom, VEH_SOUND_FORMAT_VERSION,
-    VehModelCore, vehicle_model_default_config,
+    VehSoundCore, VehSoundPreset, preset_from_file, default_preset, preset_with_headroom, VEH_SOUND_FORMAT_VERSION,
+    VehModelConfig, VehModelCore, vehicle_model_default_config,
 )
 from .input import SliderInput, ReplayInput, ScriptedInput, ModelInput
 
@@ -31,6 +32,10 @@ TARGET_RATE = 44100
 # 把 AC5 的 60 s 驾驶脚本离线走一遍管线实测：增益 1.0 有 455 个块削波，0.7 剩 12 个，0.6 剩 1 个，
 # 0.55 时峰值 0.96、无削波。只作用于模型驱动路径；滑条/回放/脚本路径保持原响度。
 MODEL_HEADROOM = 0.55
+# headroom 0.55 只对沥青够用：湿滑/冰/碎石/土路的路面增益是 1.6~2.0，满滑移时滑胎层叠上引擎层会超过
+# 满刻度（实测滑胎采样峰值 0.83、引擎层峰值 0.40，土路最坏情况 0.55×(2.0×0.83+0.40)=1.13）。
+# 把路面增益钳到 1.5，最坏情况降到 0.90；沥青（1.0）不受影响，湿滑/冰只低 0.9 dB、土路低 2.5 dB。
+MODEL_SURFACE_GAIN_CAP = 1.5
 
 
 def load_skid_sample(path) -> np.ndarray:
@@ -63,6 +68,25 @@ def json_error():
     return json.JSONDecodeError
 
 
+def model_preset(preset) -> VehSoundPreset:
+    """模型驱动路径实际送进声音核心的 preset：让出 headroom，并钳住高增益路面的滑胎层。"""
+    out = preset_with_headroom(preset, MODEL_HEADROOM)
+    out.surface_gain = (ctypes.c_float * 7)(
+        *(min(float(gain), MODEL_SURFACE_GAIN_CAP) for gain in out.surface_gain)
+    )
+    return out
+
+
+def model_config(preset) -> VehModelConfig:
+    """车辆模型的整车参数：缺省值，红线取 preset 的 rpm_limit（不低于升挡点）。
+
+    缺省 preset 在 6300 rpm 断油，模型原来却放到 7200：烧胎时转速表指着 7200，声音停在 6300 干喊。
+    """
+    cfg = vehicle_model_default_config()
+    cfg.rpm_limit = max(preset.rpm_limit, 1.05 * cfg.shift_up_rpm)
+    return cfg
+
+
 def build_argument_parser():
     parser = argparse.ArgumentParser(description="车辆声音模拟 PC 主机")
     parser.add_argument("--dll", type=Path, default=DEFAULT_DLL, help="veh_sound.dll 路径")
@@ -90,7 +114,7 @@ def main(argv=None):
 
     preset = load_preset(args.preset)
     if args.input == "model":
-        preset = preset_with_headroom(preset, MODEL_HEADROOM)
+        preset = model_preset(preset)
     rc = sound.set_preset(preset)
     if rc != 0:
         print(f"[警告] preset 被核心拒绝（rc={rc}），回退缺省 preset", file=sys.stderr)
@@ -98,10 +122,10 @@ def main(argv=None):
 
     if args.input == "model":
         model = VehModelCore(args.model_dll)
-        if model.init(vehicle_model_default_config()) != 0:
+        if model.init(model_config(preset)) != 0:
             print("车辆模型初始化失败", file=sys.stderr)
             return 2
-        source = ModelInput(model, max_rpm=preset.rpm_limit)
+        source = ModelInput(model)
         help_text = "W/S 油门  X/Z 刹车  A/D 转向  Q/E 挡位  T 自动/手动  G 路面  R 着火  B 起动机  Esc 退出"
     elif args.input == "slider":
         source = SliderInput(rpm_limit=preset.rpm_limit)
@@ -124,9 +148,12 @@ def main(argv=None):
     try:
         if args.seconds > 0:
             deadline = time.perf_counter() + args.seconds
+            last_poll = time.perf_counter()
             while time.perf_counter() < deadline:
                 if sys.platform == "win32" and hasattr(source, "poll_keys"):
-                    source.poll_keys(0.05)
+                    now = time.perf_counter()
+                    source.poll_keys(now - last_poll)  # 真实间隔，与交互循环一致
+                    last_poll = now
                 if getattr(source, "quit_requested", False):
                     break
                 time.sleep(0.05)

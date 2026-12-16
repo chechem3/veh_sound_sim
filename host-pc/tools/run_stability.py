@@ -13,13 +13,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "host-pc"))
 
 from vehsound_host.audio import AudioOutput  # noqa: E402
-from vehsound_host.binding import (  # noqa: E402
-    VehSoundCore, VehModelCore, vehicle_model_default_config,
-    default_preset, preset_with_headroom, SURFACES,
-)
+from vehsound_host.binding import VehSoundCore, VehModelCore, default_preset, SURFACES  # noqa: E402
 from vehsound_host.input import ModelInput  # noqa: E402
 from vehsound_host.main import (  # noqa: E402
-    load_skid_sample, MODEL_HEADROOM, DEFAULT_DLL, DEFAULT_MODEL_DLL, DEFAULT_PRESET,
+    load_skid_sample, model_config, model_preset, DEFAULT_DLL, DEFAULT_MODEL_DLL,
 )
 
 SOUND_DLL = ROOT / "build" / "synth-core" / "Release" / "veh_sound.dll"
@@ -56,14 +53,15 @@ def apply_script(source, t):
 def main():
     seconds = float(sys.argv[1]) if len(sys.argv) > 1 else 60.0
     sound = VehSoundCore(SOUND_DLL if SOUND_DLL.exists() else DEFAULT_DLL)
-    sound.set_preset(preset_with_headroom(default_preset(), MODEL_HEADROOM))  # 与 --input model 同样的 headroom
+    base = default_preset()
+    sound.set_preset(model_preset(base))  # 与 --input model 同样的 headroom 和路面增益上限
     sound.set_skid_sample(load_skid_sample(ROOT / "assets" / "tires_squal_loop.wav"))
 
     model = VehModelCore(MODEL_DLL if MODEL_DLL.exists() else DEFAULT_MODEL_DLL)
-    if model.init(vehicle_model_default_config()) != 0:
+    if model.init(model_config(base)) != 0:
         print("车辆模型初始化失败", file=sys.stderr)
         return 2
-    source = ModelInput(model, max_rpm=default_preset().rpm_limit)
+    source = ModelInput(model)
 
     audio = AudioOutput(sound, source, blocksize=256)
     audio.start()
