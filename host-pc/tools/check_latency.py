@@ -12,11 +12,11 @@ sys.path.insert(0, str(ROOT / "host-pc"))
 from vehsound_host.audio import AudioOutput  # noqa: E402
 from vehsound_host.binding import VehSoundCore, default_preset  # noqa: E402
 from vehsound_host.input import ScriptedInput  # noqa: E402
-from vehsound_host.main import load_skid_sample  # noqa: E402
+from vehsound_host.main import DEFAULT_DLL, load_skid_sample  # noqa: E402
 
 
 def main():
-    core = VehSoundCore(ROOT / "build" / "Release" / "veh_sound.dll")
+    core = VehSoundCore(DEFAULT_DLL)
     core.set_preset(default_preset())
     core.set_skid_sample(load_skid_sample(ROOT / "assets" / "tires_squal_loop.wav"))
     audio = AudioOutput(core, ScriptedInput(), blocksize=256)
